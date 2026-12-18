@@ -10,45 +10,46 @@
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
 <style>
-:root{--bg:#0b0f17;--panel:#121926;--card:#182234;--border:#293852;--text:#e6edf7;--muted:#8fa3bf;--accent:#3b82f6;--green:#22c55e;--red:#ef4444;--amber:#f59e0b}
+:root{--bg:#0b0f17;--card:#182234;--border:#293852;--text:#e6edf7;--muted:#8fa3bf;--accent:#3b82f6;--green:#22c55e;--red:#ef4444;--amber:#f59e0b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;overflow-x:hidden;-webkit-user-select:none;user-select:none}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;overflow-x:hidden;-webkit-user-select:none;user-select:none}
 body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
-button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;margin:2px;cursor:pointer;transition:transform .08s,opacity .08s}
-button:active{transform:scale(.96);opacity:.8}
-button:disabled{background:#1f293b;color:#55667f;cursor:default;transform:none}
+button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600;margin:2px;cursor:pointer}
+button:active{transform:scale(.96);opacity:.8}button:disabled{background:#1f293b;color:#55667f;transform:none}
 .btn2{background:#2b3a54}.btnRed{background:#dc2626}.btnGreen{background:#16a34a}.btnAmb{background:#d97706}
 .btnSm{padding:6px 10px;font-size:12px;border-radius:8px}
 header{position:sticky;top:0;z-index:50;background:rgba(15,23,36,.96);backdrop-filter:blur(10px);padding:calc(6px + env(safe-area-inset-top)) 10px 8px;border-bottom:1px solid var(--border)}
 .h-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
-.h-country{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.h-meta{display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap}
+.h-country{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.h-country img{height:20px;border-radius:2px}
+.h-meta{display:flex;align-items:center;gap:6px;font-size:12px}
 .badge{background:#1e293b;border:1px solid var(--border);border-radius:8px;padding:3px 7px;font-variant-numeric:tabular-nums}
-.h-speeds{display:flex;gap:4px;align-items:center}
+.h-speeds{display:flex;gap:4px}
 .h-speeds button{flex:1;padding:7px 4px;font-size:13px;background:#1e293b;border:1px solid var(--border);margin:0}
 .h-speeds button.on{background:var(--accent);border-color:#60a5fa}
-.resbar{display:flex;gap:6px;overflow-x:auto;padding:7px 10px;background:#0e1522;border-bottom:1px solid var(--border);white-space:nowrap;-webkit-overflow-scrolling:touch}
+.resbar{display:flex;gap:6px;overflow-x:auto;padding:7px 10px;background:#0e1522;border-bottom:1px solid var(--border);white-space:nowrap}
 .resbar::-webkit-scrollbar{display:none}
-.pill{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:5px 10px;font-size:12px;display:inline-flex;align-items:center;gap:4px}
+.pill{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:5px 10px;font-size:12px;display:inline-flex;align-items:center;gap:4px;cursor:pointer;user-select:none}
+.pill:active{background:#243350}
 .pos{color:var(--green)}.neg{color:var(--red)}.warn{color:var(--amber)}
 .mapWrap{position:relative;width:100%;height:46vh;min-height:290px;max-height:460px;background:#092138;overflow:hidden;border-bottom:1px solid var(--border)}
 canvas{width:100%;height:100%;display:block;touch-action:none}
 .mapCtrl{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:5px;z-index:10}
 .mapCtrl button{width:38px;height:38px;padding:0;background:rgba(18,25,38,.88);border:1px solid var(--border);font-size:18px;margin:0}
-.mapModes{position:absolute;left:8px;bottom:8px;display:flex;gap:4px;z-index:10;flex-wrap:wrap;max-width:calc(100% - 56px)}
+.mapModes{position:absolute;left:8px;bottom:8px;display:flex;gap:4px;z-index:10;flex-wrap:wrap}
 .mapModes button{padding:5px 8px;font-size:11px;background:rgba(18,25,38,.88);border:1px solid var(--border);margin:0}
 .mapModes button.on{background:var(--accent);border-color:#93c5fd}
 .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;margin:10px}
-.card h3{margin:0 0 8px;font-size:15px;display:flex;align-items:center;justify-content:space-between}
+.card h3{margin:0 0 8px;font-size:15px}
 .row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(41,56,82,.55);font-size:13px}
 .row:last-child{border-bottom:0}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grid2 button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px;line-height:1.25}
-.grid2 small{color:#cbd5e1;font-weight:400;font-size:11px;margin-top:3px}
+.grid2 small{color:#cbd5e1;font-size:11px;margin-top:3px}
 small,.muted{color:var(--muted)}
 .tab{display:none}.tab.active{display:block}
 .prog{height:8px;background:#0f172a;border-radius:6px;overflow:hidden;margin:6px 0}
-.prog>div{height:100%;background:var(--accent);transition:width .2s}
+.prog>div{height:100%;background:var(--accent)}
 .warBar{height:12px;background:#7f1d1d;border-radius:6px;overflow:hidden;margin:6px 0}
 .warBar>div{height:100%;background:linear-gradient(90deg,#16a34a,#22c55e)}
 input[type=range]{width:100%;accent-color:var(--accent);height:26px}
@@ -61,6 +62,8 @@ textarea{width:100%;height:90px;background:#0b1220;color:#e2e8f0;border:1px soli
 #start h1{margin:0 0 6px;font-size:26px}
 .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:520px;margin:12px auto}
 .cbtn{background:#152033;border:1px solid #334a6e;padding:11px 8px;border-radius:12px;text-align:left;display:flex;flex-direction:column;gap:3px;margin:0}
+.cbtn .topRow{display:flex;align-items:center;gap:6px}
+.cbtn img{height:20px;border-radius:2px}
 .cbtn b{font-size:14px}.cbtn small{font-size:11px;color:var(--muted)}
 .log{font-size:12px;border-bottom:1px solid rgba(41,56,82,.55);padding:6px 0;line-height:1.35}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -70,738 +73,810 @@ textarea{width:100%;height:90px;background:#0b1220;color:#e2e8f0;border:1px soli
 .modalBox p{font-size:14px;line-height:1.45;color:#d6e2f2}
 .evBtns{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .evBtns button{width:100%;padding:12px;text-align:left}
+.leaderBox{display:flex;align-items:center;gap:10px;background:#0f1929;border:1px solid var(--border);border-radius:12px;padding:10px;margin:8px 0}
+.leaderBox img{height:36px;border-radius:4px}
+.leaderBox .info{flex:1}
+.leaderBox .name{font-size:14px;font-weight:700}
+.leaderBox .title{font-size:12px;color:var(--muted)}
+.cityRow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(41,56,82,.4);font-size:12.5px}
+.cityRow:last-child{border-bottom:0}
+.cityName{font-weight:600}.cityPop{color:var(--amber);font-weight:700}
+.cityDesc{font-size:11px;color:var(--muted);width:100%;margin-top:2px}
 </style>
 </head>
 <body>
 <div id="start">
-  <h1>🌍 MILLENNIUM WORLD</h1>
-  <p class="muted" style="font-size:13px;margin:4px 0 12px">1 января 1992 года • Новый миропорядок</p>
-  <button id="continueBtn" class="btnGreen hidden" style="width:100%;max-width:520px;padding:13px;margin-bottom:10px" onclick="loadGame()">▶ Продолжить сохранение</button>
-  <h3 style="margin:8px 0 4px;font-size:15px">Выбери государство (1992):</h3>
-  <div id="countryList" class="cgrid"></div>
-  <button class="btn2" style="margin-top:10px" onclick="openSaveModal()">📥 Загрузить сохранение кодом</button>
+<h1>🌍 MILLENNIUM WORLD</h1>
+<p class="muted" style="font-size:13px;margin:4px 0 12px">1 января 1992 года • Реальные лидеры и города</p>
+<button id="continueBtn" class="btnGreen hidden" style="width:100%;max-width:520px;padding:13px;margin-bottom:10px" onclick="loadGame()">▶ Продолжить сохранение</button>
+<h3 style="margin:8px 0 4px;font-size:15px">Выбери государство (1992):</h3>
+<div id="countryList" class="cgrid"></div>
 </div>
 <header>
-  <div class="h-top">
-    <div class="h-country" id="hudCountry">🌍 Millennium World</div>
-    <div class="h-meta"><span class="badge" id="hudDate">01.01.1992</span><span class="badge" id="fps">60 FPS</span></div>
-  </div>
-  <div class="h-speeds">
-    <button id="sp0" onclick="setSpeed(0)">⏸</button>
-    <button id="sp1" onclick="setSpeed(1)">▶ 1x</button>
-    <button id="sp2" onclick="setSpeed(2)">⏩ 2x</button>
-    <button id="sp3" onclick="setSpeed(3)">⏩ 3x</button>
-    <button id="sp4" onclick="setSpeed(4)">🚀 MAX</button>
-    <button onclick="openSaveModal()" style="flex:0 0 42px">💾</button>
-  </div>
+<div class="h-top">
+<div class="h-country" id="hudCountry">🌍 Millennium World</div>
+<div class="h-meta"><span class="badge" id="hudDate">01.01.1992</span><span class="badge" id="fps">60 FPS</span></div>
+</div>
+<div class="h-speeds">
+<button id="sp0" onclick="setSpeed(0)">⏸</button>
+<button id="sp1" onclick="setSpeed(1)">▶ 1x</button>
+<button id="sp2" onclick="setSpeed(2)">⏩ 2x</button>
+<button id="sp3" onclick="setSpeed(3)">⏩ 3x</button>
+<button id="sp4" onclick="setSpeed(4)">🚀 MAX</button>
+<button onclick="openSaveModal()" style="flex:0 0 42px">💾</button>
+</div>
 </header>
-<div class="resbar">
-  <span class="pill">💰 <b id="hudMoney">0</b> <span id="hudBal"></span></span>
-  <span class="pill">🏦 Долг <b id="hudDebt">0</b></span>
-  <span class="pill">📈 ВВП <b id="hudGDP">0</b></span>
-  <span class="pill">🏛 <b id="hudStab">0</b>%</span>
-  <span class="pill">⭐ ПП <b id="hudPP">0</b></span>
-  <span class="pill">🛢 <b id="rOil">0</b></span>
-  <span class="pill">⚙️ <b id="rSteel">0</b></span>
-  <span class="pill">🔩 <b id="rRare">0</b></span>
-  <span class="pill">💻 <b id="rElec">0</b></span>
-  <span class="pill">⚡ <b id="rEnergy">0</b></span>
-  <span class="pill">🌾 <b id="rFood">0</b></span>
-  <span class="pill">⛽ Нефть $<b id="hudOilP">20</b></span>
+<div class="resbar" id="resbar">
+<span class="pill" onclick="showResInfo('oil')">💰 <b id="hudMoney">0</b> <span id="hudBal"></span></span>
+<span class="pill" onclick="showResInfo('debt')">🏦 Долг <b id="hudDebt">0</b></span>
+<span class="pill" onclick="showResInfo('gdp')">📈 ВВП <b id="hudGDP">0</b></span>
+<span class="pill" onclick="showResInfo('stab')">🏛 <b id="hudStab">0</b>%</span>
+<span class="pill" onclick="showResInfo('pp')">⭐ ПП <b id="hudPP">0</b></span>
+<span class="pill" onclick="showResInfo('oil')">🛢 <b id="rOil">0</b></span>
+<span class="pill" onclick="showResInfo('steel')">⚙️ <b id="rSteel">0</b></span>
+<span class="pill" onclick="showResInfo('rare')">🔩 <b id="rRare">0</b></span>
+<span class="pill" onclick="showResInfo('elec')">💻 <b id="rElec">0</b></span>
+<span class="pill" onclick="showResInfo('energy')">⚡ <b id="rEnergy">0</b></span>
+<span class="pill" onclick="showResInfo('food')">🌾 <b id="rFood">0</b></span>
 </div>
 <main>
-  <section id="tab-map" class="tab active">
-    <div class="mapWrap">
-      <canvas id="map"></canvas>
-      <div class="mapCtrl">
-        <button onclick="zoomBy(1.35)">+</button>
-        <button onclick="zoomBy(1/1.35)">−</button>
-        <button onclick="resetCam()">⟳</button>
-      </div>
-      <div class="mapModes">
-        <button id="mm-pol" class="on" onclick="setMapMode('pol')">🗺 Полит</button>
-        <button id="mm-gdp" onclick="setMapMode('gdp')">💰 ВВП</button>
-        <button id="mm-oil" onclick="setMapMode('oil')">🛢 Нефть</button>
-        <button id="mm-dip" onclick="setMapMode('dip')">🤝 Дипло</button>
-      </div>
-    </div>
-    <div id="selInfo" class="card">Загрузка реальной карты мира 1992…</div>
-    <div class="card"><h3>🏆 Топ держав мира</h3><div id="ranking"></div></div>
-    <div class="card"><h3>📜 Мировые новости</h3><div id="log"></div></div>
-  </section>
-  <section id="tab-eco" class="tab">
-    <div class="card"><h3>💰 Бюджет и макроэкономика</h3><div id="ecoInfo"></div></div>
-    <div class="card">
-      <h3>📊 Налоги и расходы</h3>
-      <div class="row"><span>Подоходный налог</span><b id="vTaxPop">22%</b></div>
-      <input id="slTaxPop" type="range" min="5" max="50" value="22" oninput="setPolicy('taxPop',this.value)">
-      <div class="row"><span>Налог на бизнес</span><b id="vTaxCorp">22%</b></div>
-      <input id="slTaxCorp" type="range" min="5" max="50" value="22" oninput="setPolicy('taxCorp',this.value)">
-      <div class="row"><span>Социальные программы</span><b id="vSocial">10%</b></div>
-      <input id="slSocial" type="range" min="0" max="25" value="10" oninput="setPolicy('social',this.value)">
-      <div class="row"><span>Образование и наука</span><b id="vEdu">6%</b></div>
-      <input id="slEdu" type="range" min="1" max="20" value="6" oninput="setPolicy('edu',this.value)">
-      <div class="row"><span>Полиция и стабильность</span><b id="vPolice">5%</b></div>
-      <input id="slPolice" type="range" min="1" max="15" value="5" oninput="setPolicy('police',this.value)">
-      <button class="btnGreen" onclick="takeBond()">🏦 Облигации +50</button>
-      <button class="btn2" onclick="repayDebt()">💳 Погасить долг</button>
-      <button class="btnAmb" onclick="stimulate()">📈 Стимул ВВП</button>
-    </div>
-    <div class="card"><h3>📦 Ресурсы и мировой рынок</h3><div id="resTable"></div></div>
-  </section>
-  <section id="tab-build" class="tab">
-    <div class="card">
-      <h3>🏗 Строительство <small id="buildSpeedInfo"></small></h3>
-      <div class="grid2" id="buildBtns"></div>
-      <div id="buildQueue" style="margin-top:10px"></div>
-    </div>
-    <div class="card"><h3>🏭 Ваша инфраструктура</h3><div id="buildOwned"></div></div>
-  </section>
-  <section id="tab-army" class="tab">
-    <div class="card"><h3>🪖 Вооружённые силы</h3><div id="armyInfo"></div></div>
-    <div class="card">
-      <h3>🎖 Формирование частей</h3>
-      <div class="grid2" id="recruitBtns"></div>
-      <div id="armyQueue" style="margin-top:10px"></div>
-    </div>
-    <div class="card"><h3>⚔️ Активные войны</h3><div id="warsBox"></div></div>
-  </section>
-  <section id="tab-focus" class="tab">
-    <div class="card"><h3>🎯 Национальные фокусы</h3><div id="focusInfo"></div></div>
-    <div class="card"><h3>🔬 Технологии</h3><div id="techInfo"></div></div>
-  </section>
+<section id="tab-map" class="tab active">
+<div class="mapWrap">
+<canvas id="map"></canvas>
+<div class="mapCtrl">
+<button onclick="zoomBy(1.35)">+</button>
+<button onclick="zoomBy(1/1.35)">−</button>
+<button onclick="resetCam()">⟳</button>
+</div>
+<div class="mapModes">
+<button id="mm-pol" class="on" onclick="setMapMode('pol')">🗺 Полит</button>
+<button id="mm-gdp" onclick="setMapMode('gdp')">💰 ВВП</button>
+<button id="mm-oil" onclick="setMapMode('oil')">🛢 Нефть</button>
+<button id="mm-dip" onclick="setMapMode('dip')">🤝 Дипло</button>
+</div>
+</div>
+<div id="selInfo" class="card">Нажми на страну на карте</div>
+<div id="cityInfo" class="card hidden"></div>
+<div class="card"><h3>🏆 Топ держав мира</h3><div id="ranking"></div></div>
+<div class="card"><h3>📜 Мировые новости</h3><div id="log"></div></div>
+</section>
+<section id="tab-eco" class="tab">
+<div class="card"><h3>💰 Бюджет и макроэкономика</h3><div id="ecoInfo"></div></div>
+<div class="card"><h3>📊 Налоги и расходы</h3>
+<div class="row"><span>Подоходный налог</span><b id="vTaxPop">22%</b></div>
+<input id="slTaxPop" type="range" min="5" max="50" value="22" oninput="setPolicy('taxPop',this.value)">
+<div class="row"><span>Налог на бизнес</span><b id="vTaxCorp">22%</b></div>
+<input id="slTaxCorp" type="range" min="5" max="50" value="22" oninput="setPolicy('taxCorp',this.value)">
+<div class="row"><span>Социальные программы</span><b id="vSocial">10%</b></div>
+<input id="slSocial" type="range" min="0" max="25" value="10" oninput="setPolicy('social',this.value)">
+<div class="row"><span>Образование и наука</span><b id="vEdu">6%</b></div>
+<input id="slEdu" type="range" min="1" max="20" value="6" oninput="setPolicy('edu',this.value)">
+<div class="row"><span>Полиция</span><b id="vPolice">5%</b></div>
+<input id="slPolice" type="range" min="1" max="15" value="5" oninput="setPolicy('police',this.value)">
+<button class="btnGreen" onclick="takeBond()">🏦 Облигации +50</button>
+<button class="btn2" onclick="repayDebt()">💳 Погасить долг</button>
+<button class="btnAmb" onclick="stimulate()">📈 Стимул ВВП</button>
+</div>
+<div class="card"><h3>📦 Ресурсы</h3><div id="resTable"></div></div>
+</section>
+<section id="tab-build" class="tab">
+<div class="card"><h3>🏗 Строительство <small id="buildSpeedInfo"></small></h3><div class="grid2" id="buildBtns"></div><div id="buildQueue" style="margin-top:10px"></div></div>
+<div class="card"><h3>🏭 Инфраструктура</h3><div id="buildOwned"></div></div>
+</section>
+<section id="tab-army" class="tab">
+<div class="card"><h3>🪖 Вооружённые силы</h3><div id="armyInfo"></div></div>
+<div class="card"><h3>🎖 Формирование</h3><div class="grid2" id="recruitBtns"></div><div id="armyQueue" style="margin-top:10px"></div></div>
+<div class="card"><h3>⚔️ Войны</h3><div id="warsBox"></div></div>
+</section>
+<section id="tab-focus" class="tab">
+<div class="card"><h3>🎯 Фокусы</h3><div id="focusInfo"></div></div>
+<div class="card"><h3>🔬 Технологии</h3><div id="techInfo"></div></div>
+</section>
 </main>
 <nav id="tabs">
-  <button class="on" onclick="showTab('map',this)"><span>🗺</span>Карта</button>
-  <button onclick="showTab('eco',this)"><span>💰</span>Эконом.</button>
-  <button onclick="showTab('build',this)"><span>🏗</span>Стройка</button>
-  <button onclick="showTab('army',this)"><span>🪖</span>Армия</button>
-  <button onclick="showTab('focus',this)"><span>🎯</span>Фокусы</button>
+<button class="on" onclick="showTab('map',this)"><span>🗺</span>Карта</button>
+<button onclick="showTab('eco',this)"><span>💰</span>Эконом.</button>
+<button onclick="showTab('build',this)"><span>🏗</span>Стройка</button>
+<button onclick="showTab('army',this)"><span>🪖</span>Армия</button>
+<button onclick="showTab('focus',this)"><span>🎯</span>Фокусы</button>
 </nav>
-<div id="eventModal" class="modal hidden">
-  <div class="modalBox">
-    <h2 id="evTitle"></h2>
-    <p id="evText"></p>
-    <div id="evBtns" class="evBtns"></div>
-  </div>
-</div>
-<div id="saveModal" class="modal hidden">
-  <div class="modalBox">
-    <h2>💾 Сохранение игры</h2>
-    <p>Скопируй код сохранения в «Заметки», чтобы не потерять прогресс.</p>
-    <button class="btnGreen" onclick="saveGame(false)">💾 Сохранить</button>
-    <button class="btn2" onclick="exportSave()">📤 Экспорт</button>
-    <button class="btnAmb" onclick="importSave()">📥 Импорт</button>
-    <textarea id="saveText" placeholder="Код сохранения"></textarea>
-    <button class="btnRed btnSm" onclick="resetToMenu()">🔄 Главное меню</button>
-    <button class="btn2" onclick="closeSaveModal()">Закрыть</button>
-  </div>
-</div>
+<div id="eventModal" class="modal hidden"><div class="modalBox"><h2 id="evTitle"></h2><p id="evText"></p><div id="evBtns" class="evBtns"></div></div></div>
+<div id="resModal" class="modal hidden"><div class="modalBox"><h2 id="resTitle"></h2><p id="resText"></p><button class="btn2" onclick="$('resModal').classList.add('hidden')">Понятно</button></div></div>
+<div id="saveModal" class="modal hidden"><div class="modalBox"><h2>💾 Сохранение</h2><p>Код сохранения для переноса.</p><button class="btnGreen" onclick="saveGame(false)">💾 Сохранить</button><button class="btn2" onclick="exportSave()">📤 Экспорт</button><button class="btnAmb" onclick="importSave()">📥 Импорт</button><textarea id="saveText"></textarea><button class="btnRed btnSm" onclick="resetToMenu()">🔄 Меню</button><button class="btn2" onclick="closeSaveModal()">Закрыть</button></div></div>
 <script>
-const BASE_COUNTRIES=[
-['643','Россия','🇷🇺',94,62,'#3f8f5c',460,148,65,104,96,60,38,18,88,56,28,15,13,12,9],
-['840','США','🇺🇸',-99,39,'#2563eb',6520,256,440,4000,80,88,42,100,165,128,35,20,16,23,12],
-['156','Китай','🇨🇳',104,35,'#dc2626',488,1165,110,68,36,64,60,26,102,200,48,13,13,11,7],
-['392','Япония','🇯🇵',138,36,'#e2e8f0',3908,124,380,2100,2,74,12,92,85,42,12,8,6,10,8],
-['276','Германия','🇩🇪',10,51,'#ca8a04',2131,80,235,820,5,54,14,58,66,44,18,12,10,9,6],
-['250','Франция','🇫🇷',2,47,'#3b82f6',1401,58,170,520,4,32,12,42,64,50,16,10,8,10,6],
-['380','Италия','🇮🇹',12,42,'#16a34a',1315,57,135,1260,7,34,8,33,45,38,14,8,6,7,5],
-['826','Великобритания','🇬🇧',-2,54,'#6366f1',1179,57,160,450,36,28,10,39,55,30,14,9,7,10,6],
-['724','Испания','🇪🇸',-4,40,'#eab308',629,39,80,280,2,18,7,19,31,35,10,5,4,5,3],
-['124','Канада','🇨🇦',-106,57,'#60a5fa',594,28,90,440,50,24,30,21,54,46,7,4,3,5,3],
-['076','Бразилия','🇧🇷',-52,-11,'#15803d',390,155,60,142,24,31,25,15,50,98,18,6,5,5,3],
-['484','Мексика','🇲🇽',-102,23,'#22c55e',363,88,50,118,54,17,12,13,32,46,12,4,2,3,2],
-['410','Южная Корея','🇰🇷',128,36,'#38bdf8',355,44,72,48,1,36,8,40,30,22,18,10,8,7,6],
-['036','Австралия','🇦🇺',134,-25,'#d97706',325,17,65,96,16,27,36,15,29,40,6,4,3,5,3],
-['356','Индия','🇮🇳',79,21,'#f97316',288,890,60,90,16,30,22,16,62,156,35,10,9,8,5],
-['032','Аргентина','🇦🇷',-64,-35,'#7dd3fc',228,33,35,68,17,10,8,8,19,48,8,4,3,4,2],
-['792','Турция','🇹🇷',35,39,'#e11d48',159,57,35,56,4,17,10,11,24,42,20,8,7,6,4],
-['360','Индонезия','🇮🇩',112,-2,'#f43f5e',139,184,35,78,34,11,17,9,30,70,16,4,3,3,2],
-['682','Саудовская Аравия','🇸🇦',45,24,'#10b981',136,17,125,36,128,6,4,8,28,8,8,6,5,6,5],
-['710','ЮАР','🇿🇦',24,-29,'#a16207',134,39,34,40,6,20,34,10,25,28,8,5,4,4,3],
-['364','Иран','🇮🇷',53,32,'#059669',130,57,42,22,70,15,12,8,27,35,18,7,6,4,4],
-['616','Польша','🇵🇱',19,52,'#fb7185',94,38,24,49,2,18,8,9,23,33,12,6,5,4,3],
-['804','Украина','🇺🇦',31,49,'#eab308',74,52,22,10,4,32,14,10,30,52,16,8,7,6,4],
-['376','Израиль','🇮🇱',35,31,'#0284c7',71,5,38,52,1,5,4,20,11,6,8,6,6,7,6],
-['566','Нигерия','🇳🇬',8,9,'#047857',52,98,18,33,46,4,6,3,14,44,8,2,1,1,1],
-['586','Пакистан','🇵🇰',69,30,'#15803d',49,113,18,26,4,8,6,5,17,50,20,6,6,5,3],
-['818','Египет','🇪🇬',30,27,'#ca8a04',42,58,18,31,20,8,4,5,16,29,16,6,6,5,4],
-['368','Ирак','🇮🇶',44,33,'#b45309',38,18,14,52,48,5,3,3,11,11,14,5,5,2,3],
-['398','Казахстан','🇰🇿',67,48,'#06b6d4',25,16,16,4,30,12,20,4,15,22,6,3,3,2,2],
-['408','КНДР','🇰🇵',127,40,'#991b1b',21,21,10,10,1,10,12,3,10,10,22,6,6,4,4],
-['112','Беларусь','🇧🇾',28,53,'#22c55e',17,10,12,2,2,8,4,6,10,16,6,3,3,2,2],
-['860','Узбекистан','🇺🇿',64,41,'#14b8a6',13,21,10,2,8,4,11,3,10,20,5,2,2,1,1],
-['031','Азербайджан','🇦🇿',48,40,'#0ea5e9',6,7,10,1,20,2,2,2,6,7,4,2,1,1,1],
-['268','Грузия','🇬🇪',43.5,42,'#f97316',4,5,7,1,1,2,2,2,5,6,3,1,1,0,1],
-['795','Туркменистан','🇹🇲',59,39,'#10b981',6,4,9,1,24,1,2,1,8,5,3,1,1,1,1],
-['440','Литва','🇱🇹',24,55.3,'#84cc16',8,3.7,8,1,1,2,1,3,6,2,1,0,0,1],
-['428','Латвия','🇱🇻',24.8,56.9,'#be123c',6,2.6,7,1,1,1,1,3,4,2,1,0,0,0],
-['233','Эстония','🇪🇪',25.5,58.7,'#0284c7',5,1.5,7,1,1,1,1,4,4,2,0,0,0,0]
-];
-const BUILD_DEF={
- civil:{n:'🏭 Гражданский завод',c:14,d:70,desc:'+стройка и ВВП'},
- office:{n:'🏢 Сфера услуг',c:16,d:75,desc:'+ВВП и налоги'},
- mil:{n:'🔫 Военный завод',c:12,d:65,desc:'+сила армии'},
- power:{n:'⚡ Электростанция',c:9,d:50,desc:'+14 энергии'},
- oil:{n:'🛢 Нефтепромысел',c:9,d:55,desc:'+10 нефти'},
- steel:{n:'⚙️ Металлургия',c:8,d:50,desc:'+10 стали'},
- rare:{n:'🔩 Редкие металлы',c:10,d:60,desc:'+7 металлов'},
- elec:{n:'💻 Завод электроники',c:12,d:65,desc:'+8 электроники'},
- farm:{n:'🌾 Агрокомплекс',c:5,d:40,desc:'+12 продовольствия'},
- infra:{n:'🛣 Инфраструктура',c:11,d:60,desc:'+рост ВВП'}
-};
-const UNIT_DEF={
- inf:{n:'🪖 Пехота',c:3,d:25,s:6,r:0,e:1,pwr:10},
- mech:{n:'🚙 Мотострелки',c:5,d:35,s:12,r:2,e:3,pwr:20},
- tank:{n:'🛡 Танки',c:9,d:45,s:20,r:5,e:5,pwr:34},
- air:{n:'✈️ Авиация',c:13,d:55,s:12,r:10,e:12,pwr:45},
- sam:{n:'🚀 ПВО и ракеты',c:8,d:40,s:10,r:6,e:10,pwr:28}
-};
-const TECH_DEF={
- eco:{n:'📊 Рыночная экономика',desc:'+рост ВВП'},
- ind:{n:'🏭 Индустрия',desc:'+добыча ресурсов'},
- land:{n:'🪖 Сухопутная доктрина',desc:'+сила армии'},
- air:{n:'✈️ Воздушная доктрина',desc:'+сила авиации'},
- it:{n:'💻 IT и электроника',desc:'+электроника и наука'}
-};
-const FOCUSES=[
- {id:'f_eco',n:'📈 Экономическая стратегия',d:35,desc:'ВВП +4%, +40 ПП'},
- {id:'f_oil',n:'🛢 Энергетическая держава',d:40,desc:'+18 нефти и энергии'},
- {id:'f_off',n:'🏢 Финансовый центр',d:45,desc:'+2 офиса, долг −25'},
- {id:'f_mil',n:'🪖 Реформа армии',d:45,desc:'+3 мотострелки, +1 доктрина'},
- {id:'f_soc',n:'🏥 Социальный контракт',d:35,desc:'Стабильность +12'},
- {id:'f_it',n:'💻 Цифровой рывок',d:50,desc:'+15 электроники, +1 IT'},
- {id:'f_trd',n:'🚢 Экспортный коридор',d:35,desc:'+45 денег, ВВП +2%'},
- {id:'f_nuc',n:'☢️ Стратегический щит',d:60,desc:'Военная мощь +15%'}
-];
-const RES_META=[['oil','🛢 Нефть'],['steel','⚙️ Сталь'],['rare','🔩 Металлы'],['elec','💻 Электроника'],['energy','⚡ Энергия'],['food','🌾 Продовольствие']];
-const HISTORY=[
- ['1992-1-2','643','Либерализация цен в России','Начинаются экономические реформы. Выберите игровой курс перехода к рынку.',[
-  ['Быстрые реформы: ВВП −3%, инфляция +6 п.п., стабильность −6',{gdp:.97,infl:6,stab:-6,cycle:2}],
-  ['Постепенный переход: −25 денег, стабильность +8',{cost:25,stab:8}]
- ]],
- ['1992-2-7',null,'Маастрихтский договор','Подписан договор о Европейском союзе. Он вступит в силу 1 ноября 1993 года.',[
-  ['Развивать дипломатические связи: +20 ПП',{pp:20}]
- ]],
- ['1993-10-4','643','Политический кризис 1993 года','Противостояние президента и парламента России достигло кульминации.',[
-  ['Политическая реформа: +25 ПП, стабильность −5',{pp:25,stab:-5}],
-  ['Программа стабилизации: −20 денег, стабильность +5',{cost:20,stab:5}]
- ]],
- ['1997-7-2',null,'Азиатский финансовый кризис','Валютный кризис распространяется по странам региона и влияет на мировые рынки.',[
-  ['Поддержать финансовый сектор: −30 денег',{cost:30}],
-  ['Сократить расходы: ВВП −2.5%, инфляция +3 п.п.',{gdp:.975,infl:3}]
- ]],
- ['1998-8-17',null,'Финансовый кризис 1998 года','Российский долговой кризис усиливает нестабильность на рынках.',[
-  ['Антикризисный пакет: −40 денег',{cost:40}],
-  ['Жёсткая экономия: ВВП −3%, стабильность −6',{gdp:.97,stab:-6,cycle:1}]
- ]],
- ['1999-1-1',null,'Введение евро','Евро введён для безналичных расчётов в 11 странах Европы.',[
-  ['Развивать торговые связи: +10 ПП',{pp:10}]
- ]],
- ['2001-9-11',null,'11 сентября 2001 года','Теракты в США меняют международную политику безопасности.',[
-  ['Дополнительные меры безопасности: −25 денег, стабильность +4',{cost:25,stab:4}],
-  ['Дипломатическая поддержка',{pp:5}]
- ]],
- ['2008-9-15',null,'Мировой финансовый кризис','Банкротство Lehman Brothers усиливает глобальный финансовый кризис.',[
-  ['Поддержать банки: долг +10% ВВП, ВВП −2%',{debtShare:.1,gdp:.98,cycle:1}],
-  ['Не вмешиваться: ВВП −6%, стабильность −10',{gdp:.94,stab:-10,cycle:0}]
- ]],
- ['2020-3-11',null,'Пандемия COVID-19','ВОЗ характеризует распространение COVID-19 как пандемию.',[
-  ['Поддержка медицины: долг +6% ВВП, ВВП −3%',{debtShare:.06,gdp:.97,stab:3,oilMult:.7}],
-  ['Ограниченная поддержка: ВВП −2%, стабильность −8',{gdp:.98,stab:-8,oilMult:.75}]
- ]]
-];
-let C=[],CMap={},P=null,relations={};
-let G={date:new Date(1992,0,1),speed:0,prevSpeed:1,selected:null,wars:[],day:0,
- started:false,inEvent:false,fired:{},mapMode:'pol',events:[],
- prices:{oil:20,steel:10,rare:18,elec:22,energy:8,food:6}};
-const SAVE_KEY='millennium_world_1992_v1';
-const canvas=document.getElementById('map'),ctx=canvas.getContext('2d');
-let mapReady=false,mapProj=null,allFeatures=[],featById={};
-let cam={x:0,y:0,z:1,tx:0,ty:0,tz:1},viewW=360,viewH=340,dpr=1;
-const LOG_W=1000,LOG_H=500;
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CYCLE_NAMES=['Депрессия','Рецессия','Стабилизация','Рост','Бум'];
-const CYCLE_BONUS=[-.02,-.008,.005,.018,.032];
-const STOCK_CAP={oil:300,steel:260,rare:120,elec:150,energy:100,food:350};
-const UPKEEP={inf:.025,mech:.05,tank:.09,air:.14,sam:.06};
-const SPEEDS=[0,500,220,90,30];
-const STARTERS=['643','840','156','276','392','250','826','804','398','112','356','076','792','682','364','410','616','376'];
-let activeTab='map',saveOpen=false,saveSpeed=0,simAcc=0,lastT=0,lastUI=0,uiDirty=true;
-let fpsFrames=0,fpsStart=0,menuSize=-1,storageWarned=false;
-function rebuildCMap(){CMap={};C.forEach(c=>CMap[c.id]=c)}
-function byId(id){return CMap[id]}
-function pc(){return CMap[P.id]}
-function ownerOf(c){return CMap[c.owner]||c}
 function fmt(n){return Math.round(n).toLocaleString('ru-RU')}
 function fmt1(n){return(Math.round(n*10)/10).toLocaleString('ru-RU')}
 function dateStr(){return String(G.date.getDate()).padStart(2,'0')+'.'+String(G.date.getMonth()+1).padStart(2,'0')+'.'+G.date.getFullYear()}
 function dateKey(){return G.date.getFullYear()+'-'+(G.date.getMonth()+1)+'-'+G.date.getDate()}
-function daysInMonth(){return new Date(G.date.getFullYear(),G.date.getMonth()+1,0).getDate()}
-function addLog(t){let el=document.getElementById('log');el.innerHTML='<div class="log"><b>'+dateStr()+'</b> — '+t+'</div>'+el.innerHTML;while(el.children.length>40)el.lastChild.remove()}
-function put(id,value){const el=$(id);if(el&&el.innerHTML!==value)el.innerHTML=value}
-function row(label,value){return `<div class="row"><span>${label}</span><b>${value}</b></div>`}
-function button(text,action,cls='btn2',disabled=false){return `<button class="${cls}" onclick="${esc(action)}" ${disabled?'disabled':''}>${text}</button>`}
+function addLog(t){let el=$('log');el.innerHTML='<div class="log"><b>'+dateStr()+'</b> — '+t+'</div>'+el.innerHTML;while(el.children.length>40)el.lastChild.remove()}
+
+// === ЛИДЕРЫ НА 1992 ГОД ===
+const LEADERS={
+'643':['Борис Ельцин','Президент России','ru'],
+'840':['Джордж Буш-ст.','Президент США','us'],
+'156':['Цзян Цзэминь','Генеральный секретарь КПК','cn'],
+'392':['Киити Миядзава','Премьер-министр Японии','jp'],
+'276':['Гельмут Коль','Канцлер Германии','de'],
+'250':['Франсуа Миттеран','Президент Франции','fr'],
+'826':['Джон Мейджор','Премьер-министр Великобритании','gb'],
+'380':['Джулио Андреотти','Премьер-министр Италии','it'],
+'724':['Фелипе Гонсалес','Премьер-министр Испании','es'],
+'124':['Брайан Малруни','Премьер-министр Канады','ca'],
+'076':['Фернанду Коллор','Президент Бразилии','br'],
+'484':['Карлос Салинас','Президент Мексики','mx'],
+'410':['Ро Тхэ У','Президент Южной Кореи','kr'],
+'036':['Пол Китинг','Премьер-министр Австралии','au'],
+'356':['П.В. Нарасимха Рао','Премьер-министр Индии','in'],
+'032':['Карлос Менем','Президент Аргентины','ar'],
+'792':['Тургут Озал','Президент Турции','tr'],
+'360':['Сухарто','Президент Индонезии','id'],
+'682':['Фахд ибн Абдулазиз','Король Саудовской Аравии','sa'],
+'710':['Фредерик де Клерк','Президент ЮАР','za'],
+'364':['Акбар Рафсанджани','Президент Ирана','ir'],
+'616':['Лех Валенса','Президент Польши','pl'],
+'804':['Леонид Кравчук','Президент Украины','ua'],
+'376':['Ицхак Шамир','Премьер-министр Израиля','il'],
+'566':['Ибрагим Бабангида','Президент Нигерии','ng'],
+'586':['Наваз Шариф','Премьер-министр Пакистана','pk'],
+'818':['Хосни Мубарак','Президент Египта','eg'],
+'368':['Саддам Хусейн','Президент Ирака','iq'],
+'398':['Нурсултан Назарбаев','Президент Казахстана','kz'],
+'408':['Ким Ир Сен','Председатель КНДР','kp'],
+'112':['Станислав Шушкевич','Председатель Беларуси','by'],
+'860':['Ислам Каримов','Президент Узбекистана','uz'],
+'031':['Аяз Муталибов','Президент Азербайджана','az'],
+'268':['Эдуард Шеварднадзе','Председатель Грузии','ge'],
+'795':['Сапармурат Ниязов','Президент Туркменистана','tm'],
+'440':['Витаутас Ландсбергис','Председатель Литвы','lt'],
+'428':['Анатолийс Горбуновс','Председатель Латвии','lv'],
+'233':['Арнольд Рюйтель','Председатель Эстонии','ee']
+};
+
+// === ГОРОДА ===
+const CITIES={
+'643':[['Москва',8.9,'Столица, финансы, IT, политика'],['Санкт-Петербург',5.0,'Порт, наука, судостроение'],['Новосибирск',1.4,'Наука, химия, Сибирь'],['Екатеринбург',1.4,'Металлургия, Урал'],['Нижний Новгород',1.4,'Автопром, химия']],
+'840':[['Вашингтон',0.5,'Столица, политика, Пентагон'],['Нью-Йорк',7.3,'Уолл-стрит, финансы, медиа'],['Лос-Анджелес',3.5,'Голливуд, технологии'],['Чикаго',2.8,'Промышленность, биржа'],['Хьюстон',1.7,'Нефть, NASA, космос']],
+'156':[['Пекин',11.5,'Столица, политика, культура'],['Шанхай',13.5,'Финансы, торговля, порт'],['Гуанчжоу',6.8,'Экспорт, заводы'],['Шэньчжэнь',10.7,'IT, электроника, Кремниевая долина Китая'],['Чунцин',15.3,'Промышленность, нефть']],
+'392':[['Токио',13.5,'Столица, финансы, IT, электроника'],['Осака',8.8,'Промышленность, порт'],['Нагоя',7.5,'Автопром, Toyota'],['Саппоро',1.9,'Сельское хозяйство, туризм'],['Фукуока',2.5,'Порт, торговля с Азией']],
+'276':[['Берлин',3.5,'Столица, политика, культура'],['Мюнхен',1.5,'Автопром BMW, технологии'],['Гамбург',1.8,'Порт, медиа, Airbus'],['Кёльн',1.1,'Химия, медиа'],['Франкфурт',0.8,'Банки, биржа, ЕЦБ']],
+'250':[['Париж',2.2,'Столица, финансы, мода, культура'],['Марсель',0.9,'Порт, нефть, торговля'],['Лион',0.5,'Фармацевтика, химия'],['Тулуза',0.5,'Авиация Airbus'],['Бордо',0.25,'Вино, туризм, порт']],
+'826':[['Лондон',7.0,'Финансы, биржа, медиа, порт'],['Манчестер',2.6,'Промышленность, футбол'],['Бирмингем',1.1,'Металлургия, автопром'],['Глазго',0.6,'Судостроение, порт'],['Ливерпуль',0.5,'Порт, музыка']],
+'380':[['Рим',2.8,'Столица, культура, туризм'],['Милан',1.3,'Финансы, мода, биржа'],['Неаполь',1.0,'Порт, туризм'],['Турин',0.9,'Автопром Fiat'],['Венеция',0.26,'Туризм, порт']],
+'356':[['Нью-Дели',12.0,'Столица, политика'],['Мумбаи',12.5,'Финансы, Болливуд, порт'],['Калькутта',4.6,'Порт, текстиль'],['Ченнаи',4.7,'IT, автопром'],['Бангалор',5.7,'IT, электроника, Кремниевая долина Индии']],
+'076':[['Бразилиа',2.1,'Столица, политика'],['Сан-Паулу',10.7,'Финансы, промышленность, биржа'],['Рио-де-Жанейро',5.8,'Туризм, порт, нефть'],['Белен',0.9,'Амазония, лес, нефть'],['Салвадор',2.1,'Порт, туризм']],
+'804':[['Киев',2.6,'Столица, политика, IT'],['Харьков',1.6,'Автопром, танки, наука'],['Донецк',1.1,'Уголь, металлургия'],['Одесса',1.1,'Порт, торговля'],['Днепропетровск',1.1,'Ракеты, металлургия']],
+'398':[['Алматы',1.2,'Бывшая столица, финансы'],['Астана',0.3,'Столица, политика'],['Караганда',0.5,'Уголь, металлургия'],['Атырау',0.2,'Нефть, газ']],
+'682':[['Эр-Рияд',3.0,'Столица, политика, финансы'],['Джидда',2.8,'Порт, торговля, исламский центр'],['Мекка',1.5,'Религия, туризм'],['Даммам',0.5,'Нефть, промышленность']],
+'792':[['Стамбул',6.8,'Культура, торговля, мост между Европой и Азией'],['Анкара',2.6,'Столица, политика'],['Измир',2.2,'Порт, текстиль'],['Бурса',1.2,'Автопром, текстиль']]
+};
+
+// === СТРАНЫ ===
+const BASE_COUNTRIES=[
+['643','Россия','ru',94,62,'#3f8f5c',460,148,65,104,96,60,38,18,88,56,28,15,13,12,9],
+['840','США','us',-99,39,'#2563eb',6520,256,440,4000,80,88,42,100,165,128,35,20,16,23,12],
+['156','Китай','cn',104,35,'#dc2626',488,1165,110,68,36,64,60,26,102,200,48,13,13,11,7],
+['392','Япония','jp',138,36,'#e2e8f0',3908,124,380,2100,2,74,12,92,85,42,12,8,6,10,8],
+['276','Германия','de',10,51,'#ca8a04',2131,80,235,820,5,54,14,58,66,44,18,12,10,9,6],
+['250','Франция','fr',2,47,'#3b82f6',1401,58,170,520,4,32,12,42,64,50,16,10,8,10,6],
+['380','Италия','it',12,42,'#16a34a',1315,57,135,1260,7,34,8,33,45,38,14,8,6,7,5],
+['826','Великобритания','gb',-2,54,'#6366f1',1179,57,160,450,36,28,10,39,55,30,14,9,7,10,6],
+['724','Испания','es',-4,40,'#eab308',629,39,80,280,2,18,7,19,31,35,10,5,4,5,3],
+['124','Канада','ca',-106,57,'#60a5fa',594,28,90,440,50,24,30,21,54,46,7,4,3,5,3],
+['076','Бразилия','br',-52,-11,'#15803d',390,155,60,142,24,31,25,15,50,98,18,6,5,5,3],
+['484','Мексика','mx',-102,23,'#22c55e',363,88,50,118,54,17,12,13,32,46,12,4,2,3,2],
+['410','Южная Корея','kr',128,36,'#38bdf8',355,44,72,48,1,36,8,40,30,22,18,10,8,7,6],
+['036','Австралия','au',134,-25,'#d97706',325,17,65,96,16,27,36,15,29,40,6,4,3,5,3],
+['356','Индия','in',79,21,'#f97316',288,890,60,90,16,30,22,16,62,156,35,10,9,8,5],
+['032','Аргентина','ar',-64,-35,'#7dd3fc',228,33,35,68,17,10,8,8,19,48,8,4,3,4,2],
+['792','Турция','tr',35,39,'#e11d48',159,57,35,56,4,17,10,11,24,42,20,8,7,6,4],
+['360','Индонезия','id',112,-2,'#f43f5e',139,184,35,78,34,11,17,9,30,70,16,4,3,3,2],
+['682','Саудовская Аравия','sa',45,24,'#10b981',136,17,125,36,128,6,4,8,28,8,8,6,5,6,5],
+['710','ЮАР','za',24,-29,'#a16207',134,39,34,40,6,20,34,10,25,28,8,5,4,4,3],
+['364','Иран','ir',53,32,'#059669',130,57,42,22,70,15,12,8,27,35,18,7,6,4,4],
+['616','Польша','pl',19,52,'#fb7185',94,38,24,49,2,18,8,9,23,33,12,6,5,4,3],
+['804','Украина','ua',31,49,'#eab308',74,52,22,10,4,32,14,10,30,52,16,8,7,6,4],
+['376','Израиль','il',35,31,'#0284c7',71,5,38,52,1,5,4,20,11,6,8,6,6,7,6],
+['566','Нигерия','ng',8,9,'#047857',52,98,18,33,46,4,6,3,14,44,8,2,1,1,1],
+['586','Пакистан','pk',69,30,'#15803d',49,113,18,26,4,8,6,5,17,50,20,6,6,5,3],
+['818','Египет','eg',30,27,'#ca8a04',42,58,18,31,20,8,4,5,16,29,16,6,6,5,4],
+['368','Ирак','iq',44,33,'#b45309',38,18,14,52,48,5,3,3,11,11,14,5,5,2,3],
+['398','Казахстан','kz',67,48,'#06b6d4',25,16,16,4,30,12,20,4,15,22,6,3,3,2,2],
+['408','КНДР','kp',127,40,'#991b1b',21,21,10,10,1,10,12,3,10,10,22,6,6,4,4],
+['112','Беларусь','by',28,53,'#22c55e',17,10,12,2,2,8,4,6,10,16,6,3,3,2,2],
+['860','Узбекистан','uz',64,41,'#14b8a6',13,21,10,2,8,4,11,3,10,20,5,2,2,1,1],
+['031','Азербайджан','az',48,40,'#0ea5e9',6,7,10,1,20,2,2,2,6,7,4,2,1,1,1],
+['268','Грузия','ge',43.5,42,'#f97316',4,5,7,1,1,2,2,2,5,6,3,1,1,0,1],
+['795','Туркменистан','tm',59,39,'#10b981',6,4,9,1,24,1,2,1,8,5,3,1,1,1,1],
+['440','Литва','lt',24,55.3,'#84cc16',8,3.7,8,1,1,2,1,3,6,6,2,1,0,0,1],
+['428','Латвия','lv',24.8,56.9,'#be123c',6,2.6,7,1,1,1,1,3,4,5,2,1,0,0,0],
+['233','Эстония','ee',25.5,58.7,'#0284c7',5,1.5,7,1,1,1,1,4,4,4,2,0,0,0,0]
+];
+
+// === ИНФОРМАЦИЯ О РЕСУРСАХ ===
+const RES_INFO={
+money:['💰 Казна (деньги)','Бюджет государства в млрд долларов. Поступают от налогов, торговли и экспорта. Расходуются на строительство, армию, науку и социальные программы.'],
+debt:['🏦 Госдолг','Общий долг государства. Чем выше долг к ВВП, тем хуже кредитный рейтинг и больше проценты. Долг свыше 175% ВВП может привести к кризису.'],
+gdp:['📈 ВВП (валовый внутренний продукт)','Стоимость всех товаров и услуг за год. Главный показатель экономики. Растёт от строительства, инфраструктуры, технологий и низких налогов на бизнес.'],
+stab:['🏛 Стабильность','Спокойствие в обществе. Растёт от социальных программ, полиции и низкой инфляции. Падает от войн, голода, высоких налогов и протестов.'],
+pp:['⭐ Политические очки (ПП)','Используются для дипломатии, обоснования войн и политических решений. Копятся каждый день.'],
+oil:['🛢 Нефть','Главный экспортный ресурс. Мировая цена меняется каждый месяц. Нужна для танков, авиации, промышленности. Излишки продаются, дефицит закупается.'],
+steel:['⚙️ Сталь','Основа промышленности. Нужна для строительства заводов и производства вооружений.'],
+rare:['🔩 Редкие металлы','Высокотехнологичное сырьё. Нужно для электроники, ракет и ПВО.'],
+elec:['💻 Электроника','Продукция IT-сектора. Нужна для науки, авиации и современных систем.'],
+energy:['⚡ Энергия','Электричество и топливо. Дефицит замедляет строительство и рост ВВП.'],
+food:['🌾 Продовольствие','Пища для населения. Дефицит снижает стабильность.']
+};
+
+// === ПОСТРОЙКИ, ТЕХНИКА, ФОКУСЫ ===
+const BUILD_DEF={
+civil:{n:'🏭 Гражд. завод',c:14,d:70,desc:'+стройка и ВВП'},
+office:{n:'🏢 Сфера услуг',c:16,d:75,desc:'+ВВП и налоги'},
+mil:{n:'🔫 Военный завод',c:12,d:65,desc:'+сила армии'},
+power:{n:'⚡ Электростанция',c:9,d:50,desc:'+14 энергии'},
+oil:{n:'🛢 Нефтепромысел',c:9,d:55,desc:'+10 нефти'},
+steel:{n:'⚙️ Металлургия',c:8,d:50,desc:'+10 стали'},
+rare:{n:'🔩 Редкие металлы',c:10,d:60,desc:'+7 металлов'},
+elec:{n:'💻 Электроника',c:12,d:65,desc:'+8 электроники'},
+farm:{n:'🌾 Агрокомплекс',c:5,d:40,desc:'+12 продовольствия'},
+infra:{n:'🛣 Инфраструктура',c:11,d:60,desc:'+рост ВВП'}
+};
+const UNIT_DEF={
+inf:{n:'🪖 Пехота',c:3,d:25,s:6,r:0,e:1,pwr:10},
+mech:{n:'🚙 Мотострелки',c:5,d:35,s:12,r:2,e:3,pwr:20},
+tank:{n:'🛡 Танки',c:9,d:45,s:20,r:5,e:5,pwr:34},
+air:{n:'✈️ Авиация',c:13,d:55,s:12,r:10,e:12,pwr:45},
+sam:{n:'🚀 ПВО и ракеты',c:8,d:40,s:10,r:6,e:10,pwr:28}
+};
+const TECH_DEF={
+eco:{n:'📊 Рыночная экономика',desc:'+рост ВВП'},
+ind:{n:'🏭 Индустрия',desc:'+добыча ресурсов'},
+land:{n:'🪖 Сухопутная доктрина',desc:'+сила армии'},
+air:{n:'✈️ Воздушная доктрина',desc:'+сила авиации'},
+it:{n:'💻 IT и электроника',desc:'+электроника и наука'}
+};
+const FOCUSES=[
+{id:'f_eco',n:'📈 Экономическая стратегия',d:35,desc:'ВВП +4%, +40 ПП'},
+{id:'f_oil',n:'🛢 Энергетическая держава',d:40,desc:'+18 нефти и энергии'},
+{id:'f_off',n:'🏢 Финансовый центр',d:45,desc:'+2 офиса, долг −25'},
+{id:'f_mil',n:'🪖 Реформа армии',d:45,desc:'+3 мотострелки, +1 доктрина'},
+{id:'f_soc',n:'🏥 Социальный контракт',d:35,desc:'Стабильность +12'},
+{id:'f_it',n:'💻 Цифровой рывок',d:50,desc:'+15 электроники, +1 IT'},
+{id:'f_trd',n:'🚢 Экспортный коридор',d:35,desc:'+45 денег, ВВП +2%'},
+{id:'f_nuc',n:'☢️ Стратегический щит',d:60,desc:'Военная мощь +15%'}
+];
+const RES_META=[['oil','🛢 Нефть'],['steel','⚙️ Сталь'],['rare','🔩 Металлы'],['elec','💻 Электроника'],['energy','⚡ Энергия'],['food','🌾 Продовольствие']];
+const STOCK_CAP={oil:300,steel:260,rare:120,elec:150,energy:100,food:350};
+const UPKEEP={inf:.025,mech:.05,tank:.09,air:.14,sam:.06};
+const SPEEDS=[0,500,220,90,30];
+const CYCLE_NAMES=['Депрессия','Рецессия','Стабилизация','Рост','Бум'];
+const CYCLE_BONUS=[-.02,-.008,.005,.018,.032];
+
+// === СОСТОЯНИЕ ===
+let C=[],CMap={},P=null,relations={};
+let G={date:new Date(1992,0,1),speed:0,prevSpeed:1,selected:null,wars:[],day:0,started:false,inEvent:false,fired:{},mapMode:'pol',events:[],prices:{oil:20,steel:10,rare:18,elec:22,energy:8,food:6}};
+const SAVE_KEY='millennium_world_v2';
+const canvas=$('map'),ctx=canvas.getContext('2d');
+let mapReady=false,mapProj=null,allFeatures=[],featById={};
+let cam={x:0,y:0,z:1,tx:0,ty:0,tz:1},viewW=360,viewH=340,dpr=1;
+const LOG_W=1000,LOG_H=500;
+let activeTab='map',saveOpen=false,saveSpeed=0,simAcc=0,lastT=0,lastUI=0,uiDirty=true,fpsFrames=0,fpsStart=0,menuSize=-1;
+
+function rebuildCMap(){CMap={};C.forEach(c=>CMap[c.id]=c)}
+function byId(id){return CMap[id]}
+function pc(){return CMap[P.id]}
+function ownerOf(c){return CMap[c.owner]||c}
+function flagImg(code){return'<img src="https://flagcdn.com/w40/'+code+'.png" style="height:20px;vertical-align:middle;border-radius:2px">'}
+function leaderInfo(id){const l=LEADERS[id];return l?{name:l[0],title:l[1],flag:l[2]}:null}
+function cityList(id){return CITIES[id]||null}
+
+function initCountries(){
+C=BASE_COUNTRIES.map(a=>({id:a[0],name:a[1],flag:a[2],lon:a[3],lat:a[4],color:a[5],gdp:a[6],pop:a[7],money:a[8],debt:a[9],oil:a[10],steel:a[11],rare:a[12],elec:a[13],energy:a[14],food:a[15],arm:{inf:a[16],mech:a[17],tank:a[18],air:a[19],sam:a[20]},owner:a[0],major:true,lx:500,ly:250}));
+rebuildCMap();if(mapReady)addMinorCountries();computeLabels();
+}
+function addMinorCountries(){
+allFeatures.forEach(f=>{
+if(CMap[f.id])return;
+let s=parseInt(f.id,10)||17;
+let c={id:f.id,name:f.name||('Страна '+f.id),flag:'',color:'hsl('+(s*53%360)+',26%,34%)',owner:f.id,major:false,gdp:5+s%28,pop:2+s%16,money:8,debt:4,oil:1+s%7,steel:2+s%6,rare:1+s%4,elec:2+s%4,energy:5+s%8,food:6+s%12,arm:{inf:3+s%6,mech:1+s%2,tank:s%2,air:s%2,sam:1},lx:f.centroid[0],ly:f.centroid[1]};
+C.push(c);CMap[c.id]=c;
+});
+}
+function computeLabels(){if(!mapProj)return;C.forEach(c=>{if(c.lon!==undefined){let p=mapProj([c.lon,c.lat]);if(p){c.lx=p[0];c.ly=p[1];return}}let f=featById[c.id];if(f){c.lx=f.centroid[0];c.ly=f.centroid[1]}})}
+initCountries();
+
+// === ЗАГРУЗКА КАРТЫ ===
+fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r=>r.json()).then(topo=>{
+let fc=topojson.feature(topo,topo.objects.countries);
+let raw=fc.features.filter(f=>String(f.id).padStart(3,'0')!=='010');
+mapProj=d3.geoNaturalEarth1().fitExtent([[12,12],[LOG_W-12,LOG_H-12]],{type:'FeatureCollection',features:raw});
+let gen=d3.geoPath(mapProj);
+allFeatures=raw.map(f=>{let id=String(f.id).padStart(3,'0');let o={id,name:(f.properties&&f.properties.name)||('Страна '+id),path:new Path2D(gen(f)||''),b:gen.bounds(f),centroid:gen.centroid(f)};featById[id]=o;return o;});
+mapReady=true;addMinorCountries();computeLabels();resizeCanvas();resetCam(true);
+if(G.started)renderPanels();else $('selInfo').innerHTML='✅ Карта загружена! Нажми на страну.';
+}).catch(()=>{$('selInfo').innerHTML='❌ Нет карты. Проверь интернет.'});
+
+function resizeCanvas(){let r=canvas.parentElement.getBoundingClientRect();if(!r.width||!r.height)return;viewW=r.width;viewH=r.height;dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(viewW*dpr);canvas.height=Math.round(viewH*dpr)}
+window.addEventListener('resize',()=>{resizeCanvas();clampCam()});
+function resetCam(instant){cam.tz=Math.min(viewW/LOG_W,viewH/LOG_H)*.96;cam.tx=(viewW-LOG_W*cam.tz)/2;cam.ty=(viewH-LOG_H*cam.tz)/2;if(instant){cam.x=cam.tx;cam.y=cam.ty;cam.z=cam.tz}}
+function clampCam(){let min=Math.min(viewW/LOG_W,viewH/LOG_H)*.85;cam.tz=clamp(cam.tz,min,10);let w=LOG_W*cam.tz,h=LOG_H*cam.tz;cam.tx=w<viewW?(viewW-w)/2:clamp(cam.tx,viewW-w,0);cam.ty=h<viewH?(viewH-h)/2:clamp(cam.ty,viewH-h,0)}
+function zoomBy(f,cx,cy){let px=cx===undefined?viewW/2:cx,py=cy===undefined?viewH/2:cy;let old=cam.tz,nz=clamp(old*f,Math.min(viewW/LOG_W,viewH/LOG_H)*.85,10),k=nz/old;cam.tx=px-(px-cam.tx)*k;cam.ty=py-(py-cam.ty)*k;cam.tz=nz;clampCam()}
+function setMapMode(m){G.mapMode=m;['pol','gdp','oil','dip'].forEach(k=>$('mm-'+k).classList.toggle('on',k===m))}
+
+// === СЕНСОРНОЕ УПРАВЛЕНИЕ ===
+let pts=new Map(),dragMoved=false,downPos=null,lastPinch=null;
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===1){dragMoved=false;downPos={x:e.clientX,y:e.clientY};lastPinch=null}else if(pts.size===2){dragMoved=true;lastPinch=pinchInfo()}});
+canvas.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;let prev=pts.get(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===1){let dx=e.clientX-prev.x,dy=e.clientY-prev.y;if(downPos&&Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y)>8)dragMoved=true;cam.tx+=dx;cam.ty+=dy;cam.x+=dx;cam.y+=dy;clampCam()}else if(pts.size===2){let cur=pinchInfo();if(lastPinch&&lastPinch.d>10){let r=canvas.getBoundingClientRect();zoomBy(cur.d/lastPinch.d,cur.cx-r.left,cur.cy-r.top);cam.tx+=cur.cx-lastPinch.cx;cam.ty+=cur.cy-lastPinch.cy;cam.x=cam.tx;cam.y=cam.ty;cam.z=cam.tz;clampCam()}lastPinch=cur}});
+function pinchInfo(){let a=[...pts.values()];return{d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),cx:(a[0].x+a[1].x)/2,cy:(a[0].y+a[1].y)/2}}
+function endPtr(e){let tap=pts.size===1&&!dragMoved;pts.delete(e.pointerId);if(pts.size<2)lastPinch=null;if(tap&&mapReady&&G.started)pickCountry(e.clientX,e.clientY)}
+canvas.addEventListener('pointerup',endPtr);
+canvas.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);dragMoved=true;lastPinch=null});
+canvas.addEventListener('wheel',e=>{e.preventDefault();let r=canvas.getBoundingClientRect();zoomBy(e.deltaY<0?1.18:1/1.18,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+function pickCountry(x,y){let r=canvas.getBoundingClientRect(),lx=(x-r.left-cam.x)/cam.z,ly=(y-r.top-cam.y)/cam.z;ctx.save();ctx.setTransform(1,0,0,1,0,0);let hit=null;for(let i=allFeatures.length-1;i>=0;i--){let f=allFeatures[i];if(lx>=f.b[0][0]&&lx<=f.b[1][0]&&ly>=f.b[0][1]&&ly<=f.b[1][1]&&ctx.isPointInPath(f.path,lx,ly)){hit=f.id;break}}ctx.restore();let c=byId(hit);if(c){G.selected=c.owner!==c.id?c.owner:c.id;renderPanels()}}
+
+function showResInfo(key){
+const info=RES_INFO[key];if(!info)return;
+$('resTitle').textContent=info[0];$('resText').textContent=info[1];
+$('resModal').classList.remove('hidden');
+}
+
+// ================== ИГРОВАЯ ЛОГИКА ==================
+const STARTERS=['643','840','156','276','392','250','826','804','398','112','356','076','792','682','364','410','616','376'];
+
+function renderMenu(){
+let out=STARTERS.map(id=>{
+const a=BASE_COUNTRIES.find(x=>x[0]===id);
+const l=LEADERS[id];
+const flagHtml='<img src="https://flagcdn.com/w40/'+a[2]+'.png" style="height:20px;border-radius:2px">';
+let out2='<button class="cbtn" onclick="startGame(\''+id+'\')">';
+out2+='<div class="topRow">'+flagHtml+'<b>'+a[1]+'</b></div>';
+if(l)out2+='<small>👤 '+l[0]+'</small>';
+out2+='<small>ВВП $'+fmt(a[6])+' млрд • '+fmt1(a[7])+' млн</small>';
+out2+='</button>';
+return out2;
+}).join('');
+const options=[...C].sort((a,b)=>a.name.localeCompare(b.name,'ru')).map(c=>'<option value="'+c.id+'">'+c.name+'</option>').join('');
+out+='<div style="grid-column:1/-1"><p class="muted">Другие страны:</p><select id="otherCountry" style="width:100%;padding:12px;font-size:16px;background:#182234;color:white;border:1px solid #334a6e;border-radius:10px">'+options+'</select><button onclick="startGame(document.getElementById(\'otherCountry\').value)">Начать за выбранную</button><p class="muted" style="font-size:12px">Старт: 01.01.1992 • Реальные лидеры • Города и ресурсы • 60–120 FPS</p></div>';
+$('countryList').innerHTML=out;
+menuSize=C.length;
+try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');$('continueBtn').classList.toggle('hidden',!s||s.v!==4)}catch(e){$('continueBtn').classList.add('hidden')}
+}
+
+function startGame(id){
+try{if(localStorage.getItem(SAVE_KEY)&&!confirm('Новая партия заменит автосохранение. Продолжить?'))return}catch(e){}
+initCountries();
+const c=byId(id);
+if(!c){alert('Страна не найдена.');return}
+relations={};
+C.forEach(x=>relations[x.id]=Math.floor(Math.random()*36)-10);
+relations[id]=100;
+if(id==='643')Object.assign(relations,{'112':45,'398':40,'804':25,'840':15,'156':20});
+if(id==='840')Object.assign(relations,{'826':65,'276':55,'392':60,'124':70,'368':-85});
+const post=['643','804','112','398','860','031','268','795','440','428','233'].includes(id);
+P={id,money:c.money,debt:c.debt,stability:post?55:72,warSupport:50,pp:60,
+taxPop:.22,taxCorp:.22,social:.10,edu:.06,police:.05,
+inflation:post?12:3,cycle:post?1:2,stimUntil:0,
+buildings:{civil:Math.max(2,Math.round(c.gdp/220)+2),office:Math.max(1,Math.round(c.gdp/350)),mil:Math.max(2,Math.round((c.arm.inf+c.arm.tank)/12)+1),power:Math.max(2,Math.round(c.energy/18)),oil:Math.max(1,Math.round(c.oil/18)),steel:Math.max(1,Math.round(c.steel/16)),rare:Math.max(1,Math.round(c.rare/14)),elec:Math.max(1,Math.round(c.elec/14)),farm:Math.max(2,Math.round(c.food/18)),infra:Math.max(2,Math.min(10,Math.round(c.gdp/400)+2))},
+stock:{...STOCK_CAP},tech:{eco:0,ind:0,land:0,air:0,it:0,focus:'eco',progress:0},
+research:{eco:0,ind:0,land:0,air:0,it:0},
+queue:[],rqueue:[],trades:[],truces:{},justifying:null,focusDone:[],focusCur:null};
+G={date:new Date(1992,0,1,12),speed:0,prevSpeed:0,selected:id,wars:[],day:0,started:true,inEvent:false,events:[],fired:{},mapMode:'pol',prices:{oil:20,steel:10,rare:18,elec:22,energy:8,food:6}};
+saveOpen=false;simAcc=0;
+$('start').style.display='none';$('eventModal').classList.add('hidden');$('saveModal').classList.add('hidden');
+$('log').innerHTML='';
+syncSliders();setSpeed(0);setMapMode('pol');showTab('map',$('tabs').children[0]);
+resizeCanvas();resetCam(true);
+addLog('Вы возглавили '+c.name+'. 1 января 1992 года.');
+saveGame(true);
+}
+
+function getProd(){
+const c=pc(),b=P.buildings,i=1+P.tech.ind*.08,t=1+P.tech.it*.12;
+return{oil:(c.oil+b.oil*10)*i,steel:(c.steel+b.steel*10)*i,rare:(c.rare+b.rare*7)*i,elec:(c.elec+b.elec*8+b.civil*1.5)*t,energy:(c.energy+b.power*14)*i,food:(c.food+b.farm*12)*i};
+}
+function getCons(){
+const c=pc(),b=P.buildings,a=c.arm,w=G.wars.length?1.5:1;
+return{oil:c.pop*.09+(a.inf*.1+a.mech*.25+a.tank*.45+a.air*.6+a.sam*.15)*w+b.civil*.6,steel:b.mil*1.8+b.civil*.8+a.tank*.3+a.mech*.15,rare:b.mil*.7+b.elec*.9+a.air*.35+a.sam*.2,elec:c.pop*.05+b.office*1.5+b.civil*1.1+a.air*.25,energy:c.pop*.12+(b.civil+b.mil+b.office+b.elec+b.steel)*1.7,food:c.pop*.24};
+}
+function interestRate(){return Math.min(18,2.5+P.debt/Math.max(1,pc().gdp)*5.5+(P.stability<40?2:0))}
+function creditRating(){const r=P.debt/Math.max(1,pc().gdp);return r<.35?'AAA':r<.65?'AA':r<.95?'A':r<1.3?'BBB':r<1.7?'BB':r<2.2?'B':'Высокий риск'}
+function marketPlan(){
+const p=getProd(),k=getCons(),d=new Date(G.date.getFullYear(),G.date.getMonth()+1,0).getDate();
+let income=0,cost=0,stock={};
+RES_META.forEach(([r])=>{
+const available=P.stock[r]+(p[r]-k[r])/d;
+const sold=Math.max(0,available-STOCK_CAP[r]),bought=Math.max(0,-available);
+stock[r]=clamp(available,0,STOCK_CAP[r]);
+income+=sold*G.prices[r]*.0045;cost+=bought*G.prices[r]*.0045;
+});
+return{stock,income,cost};
+}
+function calcBudget(){
+const c=pc(),a=c.arm,d=new Date(G.date.getFullYear(),G.date.getMonth()+1,0).getDate(),market=marketPlan();
+const taxRev=c.gdp*(P.taxPop*.52+P.taxCorp*.48)/12;
+const officeRev=P.buildings.office*.45;
+const pactRev=P.trades.reduce((s,id)=>{const x=byId(id);return s+(x&&x.owner===x.id&&!atWar(id)?Math.min(6,x.gdp*.0012):0)},0);
+const expSocial=c.gdp*P.social*.82/12,expEdu=c.gdp*P.edu*.65/12,expPolice=c.gdp*P.police*.58/12;
+const expMil=Object.keys(UPKEEP).reduce((s,k)=>s+a[k]*UPKEEP[k],0)*(G.wars.length?1.35:1)+c.gdp*.0014;
+const expDebt=P.debt*interestRate()/100/12;
+const exports=market.income*d,imports=market.cost*d;
+const totalRev=taxRev+officeRev+pactRev+exports,totalExp=expSocial+expEdu+expPolice+expMil+expDebt+imports;
+return{taxRev,officeRev,pactRev,expSocial,expEdu,expPolice,expMil,expDebt,exports,imports,totalRev,totalExp,net:totalRev-totalExp,market};
+}
+function calcPower(c){
+const a=c.arm;let land=a.inf*10+a.mech*20+a.tank*34,air=a.air*45+a.sam*28;
+if(P&&c.id===P.id){land*=1+P.tech.land*.08;air*=1+P.tech.air*.10;
+return Math.round((land+air)*(1+P.buildings.mil*.015)*(.65+P.stability/170)*(P.focusDone.includes('f_nuc')?1.15:1));}
+return Math.round((land+air)*1.05);
+}
 function atWar(id){return G.wars.find(w=>w.enemy===id)}
 function buildSlots(){return Math.min(4,1+Math.floor(P.buildings.civil/5))}
 function recruitSlots(){return Math.min(4,1+Math.floor(P.buildings.mil/3))}
 function buildSpeed(){return 1+P.buildings.civil*.05+P.buildings.infra*.02}
-const toast=document.createElement('div');
-toast.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:500;background:#233650;color:white;padding:12px;border-radius:12px;display:none;font-size:14px;pointer-events:none';
-document.body.appendChild(toast);
-let toastTimer;
-function notify(text){toast.textContent=text;toast.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.display='none',4200)}
-function initCountries(){
- C=BASE_COUNTRIES.map(a=>({id:a[0],name:a[1],flag:a[2],lon:a[3],lat:a[4],color:a[5],gdp:a[6],pop:a[7],money:a[8],debt:a[9],oil:a[10],steel:a[11],rare:a[12],elec:a[13],energy:a[14],food:a[15],arm:{inf:a[16],mech:a[17],tank:a[18],air:a[19],sam:a[20]},owner:a[0],major:true,lx:500,ly:250}));
- rebuildCMap();if(mapReady)addMinorCountries();computeLabels();
-}
-function addMinorCountries(){
- allFeatures.forEach(f=>{
-  if(CMap[f.id])return;let s=parseInt(f.id,10)||17;
-  let c={id:f.id,name:f.name||('Страна '+f.id),flag:'🏳️',color:`hsl(${s*53%360},26%,34%)`,owner:f.id,major:false,gdp:5+s%28,pop:2+s%16,money:8,debt:4,oil:1+s%7,steel:2+s%6,rare:1+s%4,elec:2+s%4,energy:5+s%8,food:6+s%12,arm:{inf:3+s%6,mech:1+s%2,tank:s%2,air:s%2,sam:1},lx:f.centroid[0],ly:f.centroid[1]};
-  C.push(c);CMap[c.id]=c;
- });
-}
-function computeLabels(){
- if(!mapProj)return;C.forEach(c=>{
-  if(c.lon!==undefined){let p=mapProj([c.lon,c.lat]);if(p){c.lx=p[0];c.ly=p[1];return}}
-  let f=featById[c.id];if(f){c.lx=f.centroid[0];c.ly=f.centroid[1]}
- });
-}
-initCountries();
-fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
-.then(r=>r.json()).then(topo=>{
- let fc=topojson.feature(topo,topo.objects.countries);
- let raw=fc.features.filter(f=>String(f.id).padStart(3,'0')!=='010');
- mapProj=d3.geoNaturalEarth1().fitExtent([[12,12],[LOG_W-12,LOG_H-12]],{type:'FeatureCollection',features:raw});
- let gen=d3.geoPath(mapProj);
- allFeatures=raw.map(f=>{
-  let id=String(f.id).padStart(3,'0');
-  let o={id,name:(f.properties&&f.properties.name)||('Страна '+id),path:new Path2D(gen(f)||''),b:gen.bounds(f),centroid:gen.centroid(f)};
-  featById[id]=o;return o;
- });
- mapReady=true;addMinorCountries();computeLabels();resizeCanvas();resetCam(true);
- if(G.started)renderPanels();else $('selInfo').innerHTML='✅ Карта 1992 года загружена. Выбери страну и начинай игру!';
-}).catch(()=>{$('selInfo').innerHTML='❌ Не удалось загрузить карту. Проверь интернет и обнови страницу.'});
-function resizeCanvas(){
- const r=canvas.parentElement.getBoundingClientRect();
- if(!r.width||!r.height)return;viewW=r.width;viewH=r.height;
- dpr=Math.min(2,window.devicePixelRatio||1);
- canvas.width=Math.round(viewW*dpr);canvas.height=Math.round(viewH*dpr);
-}
-window.addEventListener('resize',()=>{resizeCanvas();clampCam()});
-function resetCam(instant){
- cam.tz=Math.min(viewW/LOG_W,viewH/LOG_H)*.96;
- cam.tx=(viewW-LOG_W*cam.tz)/2;cam.ty=(viewH-LOG_H*cam.tz)/2;
- if(instant){cam.x=cam.tx;cam.y=cam.ty;cam.z=cam.tz}
-}
-function clampCam(){
- const min=Math.min(viewW/LOG_W,viewH/LOG_H)*.85;
- cam.tz=clamp(cam.tz,min,10);
- const w=LOG_W*cam.tz,h=LOG_H*cam.tz;
- cam.tx=w<viewW?(viewW-w)/2:clamp(cam.tx,viewW-w,0);
- cam.ty=h<viewH?(viewH-h)/2:clamp(cam.ty,viewH-h,0);
-}
-function zoomBy(f,cx,cy){
- let px=cx===undefined?viewW/2:cx,py=cy===undefined?viewH/2:cy;
- let old=cam.tz,nz=Math.max(Math.min(viewW/LOG_W,viewH/LOG_H)*.85,Math.min(10,old*f)),k=nz/old;
- cam.tx=px-(px-cam.tx)*k;cam.ty=py-(py-cam.ty)*k;cam.tz=nz;clampCam();
-}
-function setMapMode(m){G.mapMode=m;['pol','gdp','oil','dip'].forEach(k=>$('mm-'+k).classList.toggle('on',k===m))}
-let pts=new Map(),dragMoved=false,downPos=null,lastPinch=null;
-canvas.addEventListener('pointerdown',e=>{
- canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(pts.size===1){dragMoved=false;downPos={x:e.clientX,y:e.clientY};lastPinch=null}
- else if(pts.size===2){dragMoved=true;lastPinch=pinchInfo()}
-});
-canvas.addEventListener('pointermove',e=>{
- if(!pts.has(e.pointerId))return;
- let prev=pts.get(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(pts.size===1){
-  let dx=e.clientX-prev.x,dy=e.clientY-prev.y;
-  if(downPos&&Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y)>8)dragMoved=true;
-  cam.tx+=dx;cam.ty+=dy;cam.x+=dx;cam.y+=dy;clampCam();
- }else if(pts.size===2){
-  let cur=pinchInfo();
-  if(lastPinch&&lastPinch.d>10){
-   let r=canvas.getBoundingClientRect();zoomBy(cur.d/lastPinch.d,cur.cx-r.left,cur.cy-r.top);
-   cam.tx+=cur.cx-lastPinch.cx;cam.ty+=cur.cy-lastPinch.cy;
-   cam.x=cam.tx;cam.y=cam.ty;cam.z=cam.tz;clampCam();
-  }
-  lastPinch=cur;
- }
-});
-function pinchInfo(){let a=[...pts.values()];return{d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),cx:(a[0].x+a[1].x)/2,cy:(a[0].y+a[1].y)/2}}
-function endPtr(e){
- let tap=pts.size===1&&!dragMoved;pts.delete(e.pointerId);if(pts.size<2)lastPinch=null;
- if(tap&&mapReady&&G.started)pickCountry(e.clientX,e.clientY);
-}
-canvas.addEventListener('pointerup',endPtr);
-canvas.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);dragMoved=true;lastPinch=null});
-canvas.addEventListener('wheel',e=>{e.preventDefault();let r=canvas.getBoundingClientRect();zoomBy(e.deltaY<0?1.18:1/1.18,e.clientX-r.left,e.clientY-r.top)},{passive:false});
-function pickCountry(x,y){
- let r=canvas.getBoundingClientRect(),lx=(x-r.left-cam.x)/cam.z,ly=(y-r.top-cam.y)/cam.z;
- ctx.save();ctx.setTransform(1,0,0,1,0,0);let hit=null;
- for(let i=allFeatures.length-1;i>=0;i--){
-  let f=allFeatures[i];
-  if(lx>=f.b[0][0]&&lx<=f.b[1][0]&&ly>=f.b[0][1]&&ly<=f.b[1][1]&&ctx.isPointInPath(f.path,lx,ly)){hit=f.id;break}
- }
- ctx.restore();let c=byId(hit);
- if(c){G.selected=c.owner!==c.id?c.owner:c.id;renderPanels()}
-}
-function renderMenu(){
- let out=STARTERS.map(id=>{
-  const a=BASE_COUNTRIES.find(x=>x[0]===id);
-  return `<button class="cbtn" onclick="startGame('${id}')"><b>${a[2]} ${esc(a[1])}</b><small>ВВП $${fmt(a[6])} млрд • ${fmt1(a[7])} млн жителей</small></button>`;
- }).join('');
- const options=[...C].sort((a,b)=>a.name.localeCompare(b.name,'ru')).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
- out+=`<div style="grid-column:1/-1"><p class="muted">Другие доступные страны:</p><select id="otherCountry" style="width:100%;padding:12px;font-size:16px;background:#182234;color:white;border:1px solid #334a6e;border-radius:10px">${options}</select>${button('Начать за выбранную страну',"startGame(document.getElementById('otherCountry').value)")}<p class="muted" style="font-size:12px">Старт: 01.01.1992. Показатели игровые. Геометрия карты пока современная.</p></div>`;
- put('countryList',out);menuSize=C.length;
- try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');$('continueBtn').classList.toggle('hidden',!s||s.v!==3)}catch(e){$('continueBtn').classList.add('hidden')}
-}
-function startGame(id){
- try{if(localStorage.getItem(SAVE_KEY)&&!confirm('Новая партия заменит автосохранение. Если нужна старая партия, сначала экспортируй её. Продолжить?'))return}catch(e){}
- initCountries();const c=byId(id);
- if(!c){notify('Для этой страны сначала дождись загрузки карты.');return}
- relations={};C.forEach(x=>relations[x.id]=Math.floor(Math.random()*36)-10);relations[id]=100;
- if(id==='643')Object.assign(relations,{'112':45,'398':40,'804':25,'840':15,'156':20});
- if(id==='840')Object.assign(relations,{'826':65,'276':55,'392':60,'124':70,'368':-85});
- const post=['643','804','112','398','860','031','268','795','440','428','233'].includes(id);
- P={id,money:c.money,debt:c.debt,stability:post?55:72,warSupport:50,pp:60,
-  taxPop:.22,taxCorp:.22,social:.10,edu:.06,police:.05,inflation:post?12:3,
-  cycle:post?1:2,stimUntil:0,
-  buildings:{civil:Math.max(2,Math.round(c.gdp/220)+2),office:Math.max(1,Math.round(c.gdp/350)),mil:Math.max(2,Math.round((c.arm.inf+c.arm.tank)/12)+1),power:Math.max(2,Math.round(c.energy/18)),oil:Math.max(1,Math.round(c.oil/18)),steel:Math.max(1,Math.round(c.steel/16)),rare:Math.max(1,Math.round(c.rare/14)),elec:Math.max(1,Math.round(c.elec/14)),farm:Math.max(2,Math.round(c.food/18)),infra:Math.max(2,Math.min(10,Math.round(c.gdp/400)+2))},
-  stock:{...STOCK_CAP},
-  tech:{eco:0,ind:0,land:0,air:0,it:0,focus:'eco',progress:0},
-  research:{eco:0,ind:0,land:0,air:0,it:0},
-  queue:[],rqueue:[],trades:[],truces:{},justifying:null,focusDone:[],focusCur:null};
- G={date:new Date(1992,0,1,12),speed:0,prevSpeed:0,selected:id,wars:[],day:0,started:true,inEvent:false,events:[],fired:{},mapMode:'pol',prices:{oil:20,steel:10,rare:18,elec:22,energy:8,food:6}};
- saveOpen=false;simAcc=0;
- $('start').style.display='none';$('eventModal').classList.add('hidden');$('saveModal').classList.add('hidden');$('log').innerHTML='';
- syncSliders();setSpeed(0);setMapMode('pol');showTab('map',$('tabs').children[0]);
- resizeCanvas();resetCam(true);
- addLog(`Вы возглавили ${esc(c.name)}. Начало новой партии: <b>1 января 1992 года</b>.`);
- saveGame(true);notify('Игра на паузе. Нажми 1×, чтобы запустить время.');
-}
-function getProd(){const c=pc(),b=P.buildings,i=1+P.tech.ind*.08,t=1+P.tech.it*.12;return{oil:(c.oil+b.oil*10)*i,steel:(c.steel+b.steel*10)*i,rare:(c.rare+b.rare*7)*i,elec:(c.elec+b.elec*8+b.civil*1.5)*t,energy:(c.energy+b.power*14)*i,food:(c.food+b.farm*12)*i}}
-function getCons(){const c=pc(),b=P.buildings,a=c.arm,w=G.wars.length?1.5:1;return{oil:c.pop*.09+(a.inf*.1+a.mech*.25+a.tank*.45+a.air*.6+a.sam*.15)*w+b.civil*.6,steel:b.mil*1.8+b.civil*.8+a.tank*.3+a.mech*.15,rare:b.mil*.7+b.elec*.9+a.air*.35+a.sam*.2,elec:c.pop*.05+b.office*1.5+b.civil*1.1+a.air*.25,energy:c.pop*.12+(b.civil+b.mil+b.office+b.elec+b.steel)*1.7,food:c.pop*.24}}
-function interestRate(){return Math.min(18,2.5+P.debt/Math.max(1,pc().gdp)*5.5+(P.stability<40?2:0))}
-function creditRating(){const r=P.debt/Math.max(1,pc().gdp);return r<.35?'AAA':r<.65?'AA':r<.95?'A':r<1.3?'BBB':r<1.7?'BB':r<2.2?'B':'Высокий риск'}
-function marketPlan(){
- const p=getProd(),k=getCons(),d=daysInMonth();let income=0,cost=0,stock={};
- RES_META.forEach(([r])=>{
-  const available=P.stock[r]+(p[r]-k[r])/d;
-  const sold=Math.max(0,available-STOCK_CAP[r]);const bought=Math.max(0,-available);
-  stock[r]=clamp(available,0,STOCK_CAP[r]);income+=sold*G.prices[r]*.0045;cost+=bought*G.prices[r]*.0045;
- });return{stock,income,cost};
-}
-function calcBudget(){
- const c=pc(),a=c.arm,d=daysInMonth(),market=marketPlan();
- const taxRev=c.gdp*(P.taxPop*.52+P.taxCorp*.48)/12;
- const officeRev=P.buildings.office*.45;
- const pactRev=P.trades.reduce((sum,id)=>{const x=byId(id);return sum+(x&&x.owner===x.id&&!atWar(id)?Math.min(6,x.gdp*.0012):0)},0);
- const expSocial=c.gdp*P.social*.82/12,expEdu=c.gdp*P.edu*.65/12,expPolice=c.gdp*P.police*.58/12;
- const expMil=Object.keys(UPKEEP).reduce((s,k)=>s+a[k]*UPKEEP[k],0)*(G.wars.length?1.35:1)+c.gdp*.0014;
- const expDebt=P.debt*interestRate()/100/12;
- const exports=market.income*d,imports=market.cost*d;
- const totalRev=taxRev+officeRev+pactRev+exports,totalExp=expSocial+expEdu+expPolice+expMil+expDebt+imports;
- return{taxRev,officeRev,pactRev,expSocial,expEdu,expPolice,expMil,expDebt,exports,imports,totalRev,totalExp,net:totalRev-totalExp,market};
-}
-function calcPower(c){
- const a=c.arm;let land=a.inf*10+a.mech*20+a.tank*34,air=a.air*45+a.sam*28;
- if(P&&c.id===P.id){land*=1+P.tech.land*.08;air*=1+P.tech.air*.10;return Math.round((land+air)*(1+P.buildings.mil*.015)*(.65+P.stability/170)*(P.focusDone.includes('f_nuc')?1.15:1))}
- return Math.round((land+air)*1.05);
-}
+
 function setSpeed(s){
- s=Number(s);if(!Number.isInteger(s)||s<0||s>4)return;
- if(!P||!G.started||G.inEvent||saveOpen)s=0;
- G.speed=s;simAcc=0;for(let i=0;i<=4;i++)$('sp'+i).classList.toggle('on',i===s);
+s=Number(s);if(!Number.isInteger(s)||s<0||s>4)return;
+if(!P||!G.started||G.inEvent||saveOpen)s=0;
+G.speed=s;simAcc=0;
+for(let i=0;i<=4;i++)$('sp'+i).classList.toggle('on',i===s);
 }
+
 function tickDay(){
- const oldMonth=G.date.getMonth(),d=daysInMonth(),budget=calcBudget();
- P.money+=budget.net/d;if(P.money<0){P.debt-=P.money;P.money=0}
- P.stock=budget.market.stock;P.pp=Math.min(999,P.pp+.6+P.stability/200);
- G.date.setDate(G.date.getDate()+1);G.day++;
- const slots=buildSlots(),speed=buildSpeed();
- P.queue.forEach((q,i)=>{if(i<slots)q.left-=speed});
- P.queue=P.queue.filter(q=>{if(q.left>0)return true;P.buildings[q.type]++;addLog('🏗 Построено: '+esc(BUILD_DEF[q.type].n));return false});
- P.rqueue.forEach((q,i)=>{if(i<recruitSlots())q.left--});
- P.rqueue=P.rqueue.filter(q=>{if(q.left>0)return true;pc().arm[q.type]++;addLog('🪖 Сформировано: '+esc(UNIT_DEF[q.type].n));return false});
- if(P.justifying&&!P.justifying.ready){P.justifying.left--;if(P.justifying.left<=0){P.justifying.ready=true;addLog('📜 Обоснование войны завершено.')}}
- if(P.focusCur){P.focusCur.left--;if(P.focusCur.left<=0){const id=P.focusCur.id;P.focusCur=null;applyFocus(id)}}
- const key=P.tech.focus;P.tech.progress+=.45+P.edu*5.5+P.buildings.office*.08+P.tech.it*.1;
- while(P.tech.progress>=100){P.tech.progress-=100;P.tech[key]++;addLog('🔬 Исследовано: '+esc(TECH_DEF[key].n)+' — уровень '+P.tech[key])}
- P.research[key]=P.tech.progress;
- for(const w of [...G.wars]){
-  if(w.pending)continue;const e=byId(w.enemy);
-  if(!e||e.owner!==e.id){G.wars=G.wars.filter(x=>x!==w);continue}
-  const mine=calcPower(pc())/Math.max(1,G.wars.length)*(w.stance==='off'?1.18:.9);
-  const enemy=calcPower(e);
-  w.progress=clamp(w.progress+(mine-enemy)/Math.max(1,mine+enemy)*5.2+Math.random()*2.4-1.2,-100,100);
-  if(Math.random()<(w.stance==='off'?.16:.07)&&pc().arm.inf>1)pc().arm.inf--;
-  if(Math.random()<.18&&e.arm.inf>1)e.arm.inf--;
-  if(Math.random()<.06&&e.arm.tank>0)e.arm.tank--;
-  if(w.progress>=100){w.pending=true;showEvent('🏆 Победа над '+e.name,'Выберите условия мира. Последствия ниже — игровые.',[
-   ['Аннексия: +75% ВВП и +55% ресурсов',{type:'annex',enemy:e.id}],
-   ['Репарации и перемирие на год',{type:'reparations',enemy:e.id}]
-  ])}
-  else if(w.progress<=-100){G.wars=G.wars.filter(x=>x!==w);P.debt+=Math.max(10,pc().gdp*.04);pc().gdp*=.96;P.stability=clamp(P.stability-10,5,100);P.truces[e.id]=G.day+365;addLog('💥 Поражение в войне с '+esc(e.name)+'. Установлено перемирие на год.')}
- }
- if(G.date.getMonth()!==oldMonth)tickMonth();
- checkHistoricalEvents();
- if(G.day>70&&!G.inEvent&&Math.random()<.0014)randomEvent();
- if(G.date.getMonth()!==oldMonth)saveGame(true);
- uiDirty=true;
+const oldMonth=G.date.getMonth(),daysInMonth=new Date(G.date.getFullYear(),G.date.getMonth()+1,0).getDate();
+const budget=calcBudget();
+P.money+=budget.net/daysInMonth;
+if(P.money<0){P.debt-=P.money;P.money=0}
+P.stock=budget.market.stock;
+P.pp=Math.min(999,P.pp+.6+P.stability/200);
+G.date.setDate(G.date.getDate()+1);G.day++;
+const slots=buildSlots(),spd=buildSpeed();
+P.queue.forEach((q,i)=>{if(i<slots)q.left-=spd});
+P.queue=P.queue.filter(q=>{if(q.left>0)return true;P.buildings[q.type]++;addLog('🏗 '+BUILD_DEF[q.type].n);return false});
+P.rqueue.forEach((q,i)=>{if(i<recruitSlots())q.left--});
+P.rqueue=P.rqueue.filter(q=>{if(q.left>0)return true;pc().arm[q.type]++;addLog('🪖 '+UNIT_DEF[q.type].n);return false});
+if(P.justifying&&!P.justifying.ready){P.justifying.left--;if(P.justifying.left<=0){P.justifying.ready=true;addLog('📜 Цель войны готова.')}}
+if(P.focusCur){P.focusCur.left--;if(P.focusCur.left<=0){const id=P.focusCur.id;P.focusCur=null;applyFocus(id)}}
+const key=P.tech.focus;P.tech.progress+=.45+P.edu*5.5+P.buildings.office*.08+P.tech.it*.1;
+while(P.tech.progress>=100){P.tech.progress-=100;P.tech[key]++;addLog('🔬 '+TECH_DEF[key].n+' ур.'+P.tech[key])}
+P.research[key]=P.tech.progress;
+for(const w of [...G.wars]){
+if(w.pending)continue;
+const e=byId(w.enemy);if(!e||e.owner!==e.id){G.wars=G.wars.filter(x=>x!==w);continue}
+const mine=calcPower(pc())/Math.max(1,G.wars.length)*(w.stance==='off'?1.18:.9),enemy=calcPower(e);
+w.progress=clamp(w.progress+(mine-enemy)/Math.max(1,mine+enemy)*5.2+Math.random()*2.4-1.2,-100,100);
+if(Math.random()<(w.stance==='off'?.16:.07)&&pc().arm.inf>1)pc().arm.inf--;
+if(Math.random()<.18&&e.arm.inf>1)e.arm.inf--;
+if(Math.random()<.06&&e.arm.tank>0)e.arm.tank--;
+if(w.progress>=100){w.pending=true;showEvent('🏆 Победа над '+e.name,'Выберите условия мира.',[['Аннексия',{type:'annex',enemy:e.id}],['Репарации',{type:'reparations',enemy:e.id}]])}
+else if(w.progress<=-100){G.wars=G.wars.filter(x=>x!==w);P.debt+=Math.max(10,pc().gdp*.04);pc().gdp*=.96;P.stability=clamp(P.stability-10,5,100);P.truces[e.id]=G.day+365;addLog('💥 Поражение: '+e.name)}
 }
+if(G.date.getMonth()!==oldMonth)tickMonth();
+checkHistoricalEvents();
+if(G.day>70&&!G.inEvent&&Math.random()<.0014)randomEvent();
+if(G.date.getMonth()!==oldMonth)saveGame(true);
+uiDirty=true;
+}
+
 function tickMonth(){
- const c=pc();
- const growth=.018+CYCLE_BONUS[P.cycle]+P.buildings.infra*.0015+P.buildings.office*.0012+P.buildings.civil*.0003+P.tech.eco*.008-(P.taxCorp-.22)*.022-(P.taxPop-.22)*.012-Math.max(0,P.debt/c.gdp-1.2)*.003+(G.day<P.stimUntil?.018:0);
- c.gdp=Math.max(.1,c.gdp*(1+growth/12));c.pop*=1.0005;
- P.inflation=clamp(P.inflation+(P.cycle>=3?.2:-.15)+Math.random()*.6-.3,.5,60);
- P.stability=clamp(P.stability+((P.social-.08)*8+(P.police-.04)*7-(P.taxPop-.24)*10-(P.inflation>8?.8:0)-G.wars.length*.4)*.25,5,100);
- if(Math.random()<.08){const direction=P.taxCorp<.24&&P.stability>55&&P.debt/c.gdp<1.1?1:-1;P.cycle=clamp(P.cycle+(Math.random()<.65?direction:-direction),0,4)}
- G.prices.oil=clamp(G.prices.oil+Math.random()*6-2.9,12,145);G.prices.steel=clamp(G.prices.steel+Math.random()*2-1,5,30);G.prices.elec=clamp(G.prices.elec+Math.random()*3-1.4,12,55);
- C.forEach(x=>{if(x.id===P.id||x.owner!==x.id)return;const growth=x.id==='156'?.006:x.id==='356'?.004:.002;x.gdp*=1+growth+Math.random()*.002-.0008;x.pop*=1.0005;if(Math.random()<.12)x.arm.inf++;if(x.major&&Math.random()<.06)x.arm.tank++});
+const c=pc();
+const growth=.018+CYCLE_BONUS[P.cycle]+P.buildings.infra*.0015+P.buildings.office*.0012+P.buildings.civil*.0003+P.tech.eco*.008-(P.taxCorp-.22)*.022-(P.taxPop-.22)*.012-Math.max(0,P.debt/c.gdp-1.2)*.003+(G.day<P.stimUntil?.018:0);
+c.gdp=Math.max(.1,c.gdp*(1+growth/12));c.pop*=1.0005;
+P.inflation=clamp(P.inflation+(P.cycle>=3?.2:-.15)+Math.random()*.6-.3,.5,60);
+P.stability=clamp(P.stability+((P.social-.08)*8+(P.police-.04)*7-(P.taxPop-.24)*10-(P.inflation>8?.8:0)-G.wars.length*.4)*.25,5,100);
+if(Math.random()<.08){const dir=P.taxCorp<.24&&P.stability>55&&P.debt/c.gdp<1.1?1:-1;P.cycle=clamp(P.cycle+(Math.random()<.65?dir:-dir),0,4)}
+G.prices.oil=clamp(G.prices.oil+Math.random()*6-2.9,12,145);G.prices.steel=clamp(G.prices.steel+Math.random()*2-1,5,30);G.prices.elec=clamp(G.prices.elec+Math.random()*3-1.4,12,55);
+C.forEach(x=>{if(x.id===P.id||x.owner!==x.id)return;const gr=x.id==='156'?.006:x.id==='356'?.004:.002;x.gdp*=1+gr+Math.random()*.002-.0008;x.pop*=1.0005;if(Math.random()<.12)x.arm.inf++;if(x.major&&Math.random()<.06)x.arm.tank++});
 }
+
+const HISTORY=[
+['1992-1-2','643','Либерализация цен','Начинаются реформы в России.',[['Быстрые реформы: ВВП −3%, инфляция +6',{gdp:.97,infl:6,stab:-6,cycle:2}],['Плавный переход: −25, стаб. +8',{cost:25,stab:8}]]],
+['1992-2-7',null,'Маастрихтский договор','ЕС начинает создаваться.',[['Развивать связи: +20 ПП',{pp:20}]]],
+['1993-10-4','643','Кризис 1993 года','Противостояние в Москве.',[['Реформа: +25 ПП, стаб. −5',{pp:25,stab:-5}],['Стабилизация: −20, стаб. +5',{cost:20,stab:5}]]],
+['1997-7-2',null,'Азиатский кризис','Обвал валют в Азии.',[['Поддержать: −30',{cost:30}],['Сократить: ВВП −2.5%',{gdp:.975,infl:3}]]],
+['1998-8-17',null,'Кризис 1998 года','Российский дефолт.',[['Антикризисный пакет: −40',{cost:40}],['Экономия: ВВП −3%, стаб. −6',{gdp:.97,stab:-6,cycle:1}]]],
+['1999-1-1',null,'Введение евро','Евро в 11 странах Европы.',[['Развивать торговлю: +10 ПП',{pp:10}]]],
+['2001-9-11',null,'11 сентября 2001','Теракты в США.',[['Безопасность: −25, стаб. +4',{cost:25,stab:4}],['Дипломатия: +5 ПП',{pp:5}]]],
+['2008-9-15',null,'Финансовый кризис 2008','Крах Lehman Brothers.',[['Спасти банки: долг +10% ВВП',{debtShare:.1,gdp:.98,cycle:1}],['Не вмешиваться: ВВП −6%',{gdp:.94,stab:-10,cycle:0}]]],
+['2020-3-11',null,'Пандемия COVID-19','Коронавирус.',[['Поддержка: долг +6% ВВП',{debtShare:.06,gdp:.97,stab:3,oilMult:.7}],['Ограничения: ВВП −2%',{gdp:.98,stab:-8,oilMult:.75}]]]
+];
+
 function checkHistoricalEvents(){
- const key=dateKey(),e=HISTORY.find(x=>x[0]===key);
- if(!e||G.fired[key])return;G.fired[key]=true;
- if(e[1]&&e[1]!==P.id){addLog(esc(e[2]));return}
- showEvent(e[2],e[3],e[4]);
+const key=dateKey(),e=HISTORY.find(x=>x[0]===key);
+if(!e||G.fired[key])return;
+G.fired[key]=true;
+if(e[1]&&e[1]!==P.id){addLog(e[2]);return}
+showEvent(e[2],e[3],e[4]);
 }
 function randomEvent(){
- const pool=[
-  ['Нефтяной шок','Сокращение предложения повышает цену нефти.',[['Принять к сведению: нефть +35%',{oilMult:1.35}]]],
-  ['Научное открытие','Исследователи представили новую технологию.',[['Внедрить: +45 прогресса исследования',{research:45}]]],
-  ['Инвестиционный проект','Компания предлагает открыть производство.',[['Поддержать проект: −10 денег, +1 гражданский завод',{cost:10,build:'civil'}],['Отложить проект',{}]]]
- ];
- const e=pool[Math.floor(Math.random()*pool.length)];showEvent(e[0],e[1],e[2]);
+const pool=[
+['Нефтяной шок','Цены растут.',[['Принять: нефть +35%',{oilMult:1.35}]]],
+['Научное открытие','Новая технология.',[['Внедрить: +45 науки',{research:45}]]],
+['Инвестиции','Предложение от бизнеса.',[['Поддержать: −10, +1 завод',{cost:10,build:'civil'}],['Отложить',{}]]]
+];
+const e=pool[Math.floor(Math.random()*pool.length)];showEvent(e[0],e[1],e[2]);
 }
 function showEvent(title,text,options){
- if(!G.inEvent){G.prevSpeed=G.speed;G.inEvent=true}
- G.events.push({title,text,options});setSpeed(0);renderEvent();
+if(!G.inEvent){G.prevSpeed=G.speed;G.inEvent=true}
+G.events.push({title,text,options});setSpeed(0);renderEvent();
 }
 function renderEvent(){
- const e=G.events[0];if(!e){$('eventModal').classList.add('hidden');return}
- $('evTitle').textContent=e.title;$('evText').textContent=e.text;$('evBtns').innerHTML='';
- e.options.forEach(([label,fx],i)=>{const b=document.createElement('button');b.textContent=label;b.disabled=(fx.cost||0)>P.money;b.onclick=()=>chooseEvent(i);$('evBtns').appendChild(b)});
- $('eventModal').classList.remove('hidden');
+const e=G.events[0];if(!e){$('eventModal').classList.add('hidden');return}
+$('evTitle').textContent=e.title;$('evText').textContent=e.text;$('evBtns').innerHTML='';
+e.options.forEach(([label,fx],i)=>{
+const b=document.createElement('button');b.textContent=label;b.disabled=(fx.cost||0)>P.money;
+b.onclick=()=>chooseEvent(i);$('evBtns').appendChild(b);
+});
+$('eventModal').classList.remove('hidden');
 }
 function chooseEvent(index){
- const event=G.events[0];if(!event||!event.options[index])return;
- const [label,f]=event.options[index];if((f.cost||0)>P.money)return;
- const c=pc();
- if(f.type){
-  const e=byId(f.enemy);if(e){
-   if(f.type==='annex'){c.gdp+=e.gdp*.75;c.pop+=e.pop;RES_META.forEach(([r])=>c[r]+=e[r]*.55);C.forEach(x=>{if(x.owner===e.id)x.owner=P.id});P.trades=P.trades.filter(id=>id!==e.id);G.selected=P.id;addLog('🏆 Присоединена территория: '+esc(e.name))}
-   else{const amount=Math.max(10,e.gdp*.2);P.money+=amount;e.debt+=amount;e.gdp*=.95;P.truces[e.id]=G.day+365;relations[e.id]=0;addLog('🕊 Репарации от '+esc(e.name)+': $'+fmt1(amount)+' млрд.')}
-   G.wars=G.wars.filter(w=>w.enemy!==e.id);
-  }
- }else{
-  P.money-=(f.cost||0);P.money+=(f.cash||0);P.debt+=(f.debt||0)+c.gdp*(f.debtShare||0);
-  c.gdp*=f.gdp===undefined?1:f.gdp;P.stability=clamp(P.stability+(f.stab||0),5,100);
-  P.inflation=clamp(P.inflation+(f.infl||0),.5,60);P.pp=clamp(P.pp+(f.pp||0),0,999);
-  if(f.cycle!==undefined)P.cycle=f.cycle;if(f.oilMult)G.prices.oil=clamp(G.prices.oil*f.oilMult,12,145);
-  if(f.build&&Object.keys(BUILD_DEF).includes(f.build))P.buildings[f.build]++;
-  P.tech.progress+=f.research||0;P.research[P.tech.focus]=P.tech.progress;addLog('📜 '+esc(label));
- }
- G.events.shift();
- if(G.events.length)renderEvent();else{G.inEvent=false;$('eventModal').classList.add('hidden');setSpeed(G.prevSpeed)}
- renderPanels();saveGame(true);
+const event=G.events[0];if(!event||!event.options[index])return;
+const [label,f]=event.options[index];
+if((f.cost||0)>P.money)return;
+const c=pc();
+if(f.type){
+const e=byId(f.enemy);if(e){
+if(f.type==='annex'){
+c.gdp+=e.gdp*.75;c.pop+=e.pop;
+RES_META.forEach(([r])=>c[r]+=e[r]*.55);
+C.forEach(x=>{if(x.owner===e.id)x.owner=P.id});
+addLog('🏆 Присоединена: '+e.name);
+}else{
+const amount=Math.max(10,e.gdp*.2);P.money+=amount;e.debt+=amount;e.gdp*=.95;
+P.truces[e.id]=G.day+365;addLog('🕊 Репарации от '+e.name+': $'+fmt1(amount));
 }
+G.wars=G.wars.filter(w=>w.enemy!==e.id);
+}
+}else{
+P.money-=(f.cost||0);P.money+=(f.cash||0);
+P.debt+=(f.debt||0)+c.gdp*(f.debtShare||0);
+c.gdp*=f.gdp===undefined?1:f.gdp;
+P.stability=clamp(P.stability+(f.stab||0),5,100);
+P.inflation=clamp(P.inflation+(f.infl||0),.5,60);
+P.pp=clamp(P.pp+(f.pp||0),0,999);
+if(f.cycle!==undefined)P.cycle=f.cycle;
+if(f.oilMult)G.prices.oil=clamp(G.prices.oil*f.oilMult,12,145);
+if(f.build)P.buildings[f.build]++;
+P.tech.progress+=f.research||0;
+addLog('📜 '+label);
+}
+G.events.shift();
+if(G.events.length)renderEvent();else{G.inEvent=false;$('eventModal').classList.add('hidden');setSpeed(G.prevSpeed)}
+renderPanels();saveGame(true);
+}
+
 function syncSliders(){
- if(!P)return;[['TaxPop','taxPop'],['TaxCorp','taxCorp'],['Social','social'],['Edu','edu'],['Police','police']].forEach(([id,k])=>{const v=Math.round(P[k]*100);$('sl'+id).value=v;$('v'+id).textContent=v+'%'});
+if(!P)return;
+[['TaxPop','taxPop'],['TaxCorp','taxCorp'],['Social','social'],['Edu','edu'],['Police','police']].forEach(([id,k])=>{
+const v=Math.round(P[k]*100);$('sl'+id).value=v;$('v'+id).textContent=v+'%';
+});
 }
 function setPolicy(k,v){if(!P||!['taxPop','taxCorp','social','edu','police'].includes(k))return;P[k]=clamp(Number(v)/100,0,.5);syncSliders();renderPanels()}
-function takeBond(){if(!P)return;P.money+=50;P.debt+=52;notify('Получено 50 млрд. Долг вырос на 52 млрд с учётом комиссии.');renderPanels()}
-function repayDebt(){if(!P)return;const amount=Math.min(50,P.money,P.debt);if(amount<=0){notify('Нет долга или свободных денег.');return}P.money-=amount;P.debt-=amount;notify('Погашено $'+fmt1(amount)+' млрд.');renderPanels()}
-function stimulate(){if(P.money<30||P.pp<25){notify('Нужно 30 млрд и 25 ПП.');return}if(G.day<P.stimUntil){notify('Программа стимулирования уже действует.');return}P.money-=30;P.pp-=25;P.stimUntil=G.day+180;P.cycle=Math.min(4,P.cycle+1);renderPanels()}
-function build(type){const d=BUILD_DEF[type];if(!d||P.money<d.c){notify('Не хватает денег.');return}if(P.queue.length>=30){notify('В очереди уже 30 проектов.');return}P.money-=d.c;P.queue.push({type,left:d.d,total:d.d});renderPanels()}
-function recruit(type){const d=UNIT_DEF[type];if(!d)return;if(P.money<d.c||P.stock.steel<d.s||P.stock.rare<d.r||P.stock.elec<d.e){notify('Не хватает денег, стали, редких металлов или электроники.');return}if(P.rqueue.length>=30){notify('Очередь формирования заполнена.');return}P.money-=d.c;P.stock.steel-=d.s;P.stock.rare-=d.r;P.stock.elec-=d.e;P.rqueue.push({type,left:d.d,total:d.d});renderPanels()}
+function takeBond(){if(!P)return;P.money+=50;P.debt+=52;renderPanels()}
+function repayDebt(){if(!P)return;const a=Math.min(50,P.money,P.debt);if(a<=0)return;P.money-=a;P.debt-=a;renderPanels()}
+function stimulate(){if(P.money<30||P.pp<25)return;if(G.day<P.stimUntil)return;P.money-=30;P.pp-=25;P.stimUntil=G.day+180;P.cycle=Math.min(4,P.cycle+1);renderPanels()}
+function build(type){const d=BUILD_DEF[type];if(!d||P.money<d.c)return;if(P.queue.length>=30)return;P.money-=d.c;P.queue.push({type,left:d.d,total:d.d});renderPanels()}
+function recruit(type){const d=UNIT_DEF[type];if(!d)return;if(P.money<d.c||P.stock.steel<d.s||P.stock.rare<d.r||P.stock.elec<d.e)return;if(P.rqueue.length>=30)return;P.money-=d.c;P.stock.steel-=d.s;P.stock.rare-=d.r;P.stock.elec-=d.e;P.rqueue.push({type,left:d.d,total:d.d});renderPanels()}
 function startFocus(id){const f=FOCUSES.find(x=>x.id===id);if(!f||P.focusCur||P.focusDone.includes(id))return;P.focusCur={id,left:f.d,total:f.d};renderPanels()}
-function applyFocus(id){if(P.focusDone.includes(id))return;P.focusDone.push(id);const c=pc();
- if(id==='f_eco'){c.gdp*=1.04;P.pp=Math.min(999,P.pp+40)}
- if(id==='f_oil'){c.oil+=18;c.energy+=18}
- if(id==='f_off'){P.buildings.office+=2;P.debt=Math.max(0,P.debt-25)}
- if(id==='f_mil'){c.arm.mech+=3;P.tech.land++}
- if(id==='f_soc')P.stability=Math.min(100,P.stability+12);
- if(id==='f_it'){c.elec+=15;P.tech.it++}
- if(id==='f_trd'){P.money+=45;c.gdp*=1.02}
- if(id==='f_nuc')P.warSupport=Math.min(100,P.warSupport+15);
- addLog('🎯 Завершён фокус: '+esc(FOCUSES.find(f=>f.id===id).n))}
+function applyFocus(id){
+if(P.focusDone.includes(id))return;
+P.focusDone.push(id);const c=pc();
+if(id==='f_eco'){c.gdp*=1.04;P.pp=Math.min(999,P.pp+40)}if(id==='f_oil'){c.oil+=18;c.energy+=18}
+if(id==='f_off'){P.buildings.office+=2;P.debt=Math.max(0,P.debt-25)}if(id==='f_mil'){c.arm.mech+=3;P.tech.land++}
+if(id==='f_soc')P.stability=Math.min(100,P.stability+12);if(id==='f_it'){c.elec+=15;P.tech.it++}
+if(id==='f_trd'){P.money+=45;c.gdp*=1.02}if(id==='f_nuc')P.warSupport=Math.min(100,P.warSupport+15);
+addLog('🎯 Фокус: '+FOCUSES.find(f=>f.id===id).n);
+}
 function setTech(k){if(!Object.keys(TECH_DEF).includes(k))return;P.research[P.tech.focus]=P.tech.progress;P.tech.focus=k;P.tech.progress=P.research[k]||0;renderPanels()}
 function toggleStance(id){const w=atWar(id);if(!w)return;w.stance=w.stance==='off'?'def':'off';renderPanels()}
 function diplo(action,target){
- const id=target||G.selected,c=byId(id);if(!c||id===P.id||c.owner!==c.id)return;
- const w=atWar(id);
- if(action==='imp'){if(w){notify('Во время войны отношения не улучшаются.');return}if(P.pp<15){notify('Нужно 15 ПП.');return}P.pp-=15;relations[id]=Math.min(100,(relations[id]||0)+18)}
- if(action==='trade'){if(w||(relations[id]||0)<15){notify('Нужны мир и отношения не ниже +15.');return}if(!P.trades.includes(id))P.trades.push(id)}
- if(action==='just'){if(w)return;if(P.justifying){notify('Уже подготавливается другая цель войны.');return}if(P.pp<30){notify('Нужно 30 ПП.');return}P.pp-=30;P.justifying={id,left:30,ready:false};relations[id]=Math.max(-100,(relations[id]||0)-40)}
- if(action==='war'){if(w)return;if((P.truces[id]||0)>G.day){notify('Ещё действует перемирие.');return}const ready=P.justifying&&P.justifying.id===id&&P.justifying.ready;if(!ready&&(relations[id]||0)>-50){notify('Нужно завершить обоснование войны.');return}if(!confirm('Объявить войну государству «'+c.name+'»?'))return;if(ready)P.justifying=null;G.wars.push({enemy:id,progress:0,stance:'off',pending:false});relations[id]=-100;P.trades=P.trades.filter(x=>x!==id);addLog('⚔️ Объявлена война: '+esc(c.name))}
- if(action==='peace'){if(!w||w.pending)return;if(w.progress<-10){notify('Противник пока отказывается от белого мира.');return}G.wars=G.wars.filter(x=>x!==w);P.truces[id]=G.day+180;addLog('🕊 Белый мир с '+esc(c.name))}
- renderPanels();
+const id=target||G.selected,c=byId(id);
+if(!c||id===P.id||c.owner!==c.id)return;
+const w=atWar(id);
+if(action==='imp'){if(w)return;if(P.pp<15)return;P.pp-=15;relations[id]=Math.min(100,(relations[id]||0)+18)}
+if(action==='trade'){if(w||(relations[id]||0)<15)return;if(!P.trades.includes(id))P.trades.push(id)}
+if(action==='just'){if(w||P.justifying||P.pp<30)return;P.pp-=30;P.justifying={id,left:30,ready:false};relations[id]=Math.max(-100,(relations[id]||0)-40)}
+if(action==='war'){
+if(w||(P.truces[id]||0)>G.day)return;
+const ready=P.justifying&&P.justifying.id===id&&P.justifying.ready;
+if(!ready&&(relations[id]||0)>-50)return;
+if(!confirm('Объявить войну: '+c.name+'?'))return;
+if(ready)P.justifying=null;
+G.wars.push({enemy:id,progress:0,stance:'off',pending:false});
+relations[id]=-100;P.trades=P.trades.filter(x=>x!==id);
+addLog('⚔️ ВОЙНА: '+c.name);
 }
+if(action==='peace'){if(!w||w.pending)return;if(w.progress<-10)return;G.wars=G.wars.filter(x=>x!==w);P.truces[id]=G.day+180;addLog('🕊 Мир: '+c.name)}
+renderPanels();
+}
+
 function updateHUD(){
- if(!P)return;const c=pc(),b=calcBudget(),p=getProd(),k=getCons();
- $('hudCountry').textContent=c.flag+' '+c.name;$('hudDate').textContent=dateStr();
- $('hudMoney').textContent='$'+fmt1(P.money);$('hudDebt').textContent='$'+fmt1(P.debt);
- $('hudGDP').textContent='$'+fmt(c.gdp);$('hudStab').textContent=Math.round(P.stability);
- $('hudPP').textContent=Math.floor(P.pp);$('hudOilP').textContent=Math.round(G.prices.oil);
- $('hudBal').textContent=(b.net>=0?'+':'')+fmt1(b.net)+'/м';$('hudBal').className=b.net>=0?'pos':'neg';
- const ids={oil:'rOil',steel:'rSteel',rare:'rRare',elec:'rElec',energy:'rEnergy',food:'rFood'};
- RES_META.forEach(([r])=>{const net=p[r]-k[r],el=$(ids[r]);el.textContent=(net>=0?'+':'')+fmt1(net);el.className=net>=0?'pos':'neg'});
+if(!P)return;
+const c=pc(),b=calcBudget(),p=getProd(),k=getCons();
+$('hudCountry').innerHTML=flagImg(c.flag)+' <span>'+c.name+'</span>';
+$('hudDate').textContent=dateStr();
+$('hudMoney').textContent='$'+fmt1(P.money);$('hudDebt').textContent='$'+fmt1(P.debt);
+$('hudGDP').textContent='$'+fmt(c.gdp);$('hudStab').textContent=Math.round(P.stability);
+$('hudPP').textContent=Math.floor(P.pp);
+$('hudBal').textContent=(b.net>=0?'+':'')+fmt1(b.net)+'/м';$('hudBal').className=b.net>=0?'pos':'neg';
+const ids={oil:'rOil',steel:'rSteel',rare:'rRare',elec:'rElec',energy:'rEnergy',food:'rFood'};
+RES_META.forEach(([r])=>{const net=p[r]-k[r],el=$(ids[r]);el.textContent=(net>=0?'+':'')+fmt1(net);el.className=net>=0?'pos':'neg'});
 }
+
 function renderPanels(){
- if(!P||!G.started)return;updateHUD();const c=pc(),budget=calcBudget();
- if(activeTab==='map'){
-  const s=byId(G.selected)||c,w=atWar(s.id);
-  let text=`<h3>${esc(s.flag)} ${esc(s.name)} ${s.id===P.id?'(ВЫ)':''}</h3>`;
-  text+=row('ВВП / население',`$${fmt(s.gdp)} млрд / ${fmt1(s.pop)} млн`);text+=row('Военная мощь',fmt(calcPower(s)));
-  if(s.id!==P.id&&s.owner===s.id){
-   text+=row('Отношения',Math.round(relations[s.id]||0));
-   if(w){text+=row('Преимущество в войне',Math.round(w.progress)+'%');text+=`<div class="warBar"><div style="width:${(w.progress+100)/2}%"></div></div>`;text+=button('Белый мир',"diplo('peace')",'btnGreen')}
-   else{text+=button('🤝 Отношения · 15 ПП',"diplo('imp')");text+=button('📦 Торговля',"diplo('trade')",'btnGreen',P.trades.includes(s.id));
-    const j=P.justifying&&P.justifying.id===s.id?P.justifying:null;
-    if(j){text+=row('Обоснование',j.ready?'Готово':j.left+' дней');text+=button('Отменить цель','P.justifying=null;renderPanels()')}else text+=button('📜 Цель войны · 30 ПП',"diplo('just')",'btnAmb');
-    text+=button('⚔️ Война',"diplo('war')",'btnRed');
-    if((P.truces[s.id]||0)>G.day)text+=row('Перемирие',P.truces[s.id]-G.day+' дней');
-   }
-  }
-  put('selInfo',text);
-  put('ranking',[...C].filter(x=>x.owner===x.id).sort((a,b)=>b.gdp-a.gdp).slice(0,7).map((x,i)=>row((i+1)+'. '+esc(x.flag)+' '+esc(x.name),'$'+fmt(x.gdp)+' млрд')).join(''));
- }
- if(activeTab==='eco'){
-  put('ecoInfo',row('Экономический цикл',CYCLE_NAMES[P.cycle])+row('ВВП / на душу',`$${fmt(c.gdp)} млрд / $${fmt(c.gdp*1000/Math.max(.1,c.pop))}`)+row('Госдолг',`$${fmt1(P.debt)} млрд · ${fmt(P.debt/c.gdp*100)}% ВВП`)+row('Рейтинг / ставка',creditRating()+' / '+interestRate().toFixed(1)+'%')+row('Инфляция',P.inflation.toFixed(1)+'%')+row('Налоги / услуги / договоры',`$${fmt1(budget.taxRev)} / ${fmt1(budget.officeRev)} / ${fmt1(budget.pactRev)}`)+row('Экспорт / импорт',`$${fmt1(budget.exports)} / ${fmt1(budget.imports)}`)+row('Соц. / наука / полиция',`$${fmt1(budget.expSocial)} / ${fmt1(budget.expEdu)} / ${fmt1(budget.expPolice)}`)+row('Армия / проценты по долгу',`$${fmt1(budget.expMil)} / ${fmt1(budget.expDebt)}`)+row('Баланс за месяц',`<span class="${budget.net>=0?'pos':'neg'}">${budget.net>=0?'+':''}$${fmt1(budget.net)} млрд</span>`)+'<p class="muted" style="font-size:12px">Дефицит бюджета автоматически покрывается новым долгом.</p>');
-  const p=getProd(),k=getCons();
-  put('resTable',RES_META.map(([r,n])=>row(esc(n),`${fmt1(p[r])} / ${fmt1(k[r])} · запас ${fmt1(P.stock[r])}`)).join('')+'<p class="muted" style="font-size:12px">Производство / потребление за месяц, в игровых единицах.</p>');
- }
- if(activeTab==='build'){
-  $('buildSpeedInfo').textContent=Math.round(buildSpeed()*100)+'% · '+buildSlots()+' проекта';
-  put('buildBtns',Object.entries(BUILD_DEF).map(([k,d])=>button(`${d.n}<small>$${d.c} млрд · ${d.d} дней<br>${d.desc}</small>`,`build('${k}')`)).join(''));
-  put('buildQueue',P.queue.length?P.queue.map((q,i)=>row(esc(BUILD_DEF[q.type].n),i<buildSlots()?Math.ceil(q.left/buildSpeed())+' дней':'Ожидает')).join(''):'<small>Очередь пуста</small>');
-  put('buildOwned',Object.entries(BUILD_DEF).map(([k,d])=>row(esc(d.n),P.buildings[k])).join(''));
- }
- if(activeTab==='army'){
-  put('armyInfo',row('Боевая мощь',fmt(calcPower(c)))+row('Содержание','$'+fmt1(budget.expMil)+' млрд/мес')+Object.entries(UNIT_DEF).map(([k,d])=>row(esc(d.n),c.arm[k])).join(''));
-  put('recruitBtns',Object.entries(UNIT_DEF).map(([k,d])=>button(`${d.n}<small>$${d.c} млрд · ${d.d} дней<br>⚙️ ${d.s} · 🔩 ${d.r} · 💻 ${d.e}</small>`,`recruit('${k}')`)).join(''));
-  put('armyQueue',P.rqueue.length?P.rqueue.map((q,i)=>row(esc(UNIT_DEF[q.type].n),i<recruitSlots()?Math.ceil(q.left)+' дней':'Ожидает')).join(''):'<small>Очередь пуста</small>');
-  put('warsBox',G.wars.length?G.wars.map(w=>{const e=byId(w.enemy);return row(esc(e.name),Math.round(w.progress)+'%')+`<div class="warBar"><div style="width:${(w.progress+100)/2}%"></div></div>`+button(w.stance==='off'?'🔥 Наступление':'🛡 Оборона',`toggleStance('${w.enemy}')`)+button('Мир',`diplo('peace','${w.enemy}')`,'btnGreen')}).join(''):'<small>Активных войн нет. При нескольких войнах силы распределяются между ними.</small>');
- }
- if(activeTab==='focus'){
-  let focus='';
-  if(P.focusCur){const f=FOCUSES.find(x=>x.id===P.focusCur.id);focus=row('Выполняется',esc(f.n)+' · '+P.focusCur.left+' дней')}
-  focus+=FOCUSES.map(f=>{const done=P.focusDone.includes(f.id);return `<div style="padding:8px 0;border-bottom:1px solid #293852"><b>${esc(f.n)}</b><br><small>${esc(f.desc)} · ${f.d} дней</small><br>${button(done?'✅ Выполнено':'Выбрать',`startFocus('${f.id}')`,'btn2',done||!!P.focusCur)}</div>`}).join('');
-  put('focusInfo',focus);
-  put('techInfo',Object.entries(TECH_DEF).map(([k,t])=>{const active=k===P.tech.focus,progress=active?P.tech.progress:P.research[k];return `<div style="padding:8px 0">${row(esc(t.n),'Ур. '+P.tech[k])}<small>${esc(t.desc)}</small><div class="prog"><div style="width:${clamp(progress,0,100)}%"></div></div>${button(active?'Изучается: '+Math.floor(progress)+'%':'Исследовать',`setTech('${k}')`,active?'btnGreen':'btn2')}</div>`}).join(''));
- }
- uiDirty=false;
+if(!P||!G.started)return;
+updateHUD();
+const c=pc(),budget=calcBudget();
+if(activeTab==='map'){
+const s=byId(G.selected)||c,w=atWar(s.id);
+const l=leaderInfo(s.id);
+let text='<h3>'+flagImg(s.flag)+' '+s.name+' '+(s.id===P.id?'(ВЫ)':'')+'</h3>';
+if(l){
+text+='<div class="leaderBox">';
+text+='<img src="https://flagcdn.com/w80/'+l.flag+'.png">';
+text+='<div class="info"><div class="name">👤 '+l.name+'</div><div class="title">'+l.title+'</div></div>';
+text+='</div>';
 }
+text+='<div class="row"><span>ВВП / население</span><b>$'+fmt(s.gdp)+' млрд / '+fmt1(s.pop)+' млн</b></div>';
+text+='<div class="row"><span>Военная мощь</span><b>'+fmt(calcPower(s))+'</b></div>';
+const cities=cityList(s.id);
+if(cities)text+='<div class="row"><span>🏙 Города</span><b>'+cities.length+'</b></div><button class="btnSm btn2" onclick="showCities(\''+s.id+'\')">Показать города</button>';
+if(s.id!==P.id&&s.owner===s.id){
+text+='<div class="row"><span>Отношения</span><b>'+Math.round(relations[s.id]||0)+'</b></div>';
+if(w){text+='<div class="row"><span>Война</span><b>'+Math.round(w.progress)+'%</b></div><div class="warBar"><div style="width:'+((w.progress+100)/2)+'%"></div></div><button class="btnGreen" onclick="diplo(\'peace\')">Мир</button>'}
+else{text+='<button onclick="diplo(\'imp\')">🤝 Отношения</button><button class="btnGreen" onclick="diplo(\'trade\')">📦 Торговля</button>';
+const j=P.justifying&&P.justifying.id===s.id?P.justifying:null;
+if(j)text+='<div class="row"><span>Цель войны</span><b>'+(j.ready?'Готово':j.left+' дн.')+'</b></div>';
+else text+='<button class="btnAmb" onclick="diplo(\'just\')">📜 Цель войны</button>';
+text+='<button class="btnRed" onclick="diplo(\'war\')">⚔️ Война</button>';
+if((P.truces[s.id]||0)>G.day)text+='<div class="row"><span>Перемирие</span><b>'+(P.truces[s.id]-G.day)+' дн.</b></div>';
+}
+}
+$('selInfo').innerHTML=text;
+$('ranking').innerHTML=[...C].filter(x=>x.owner===x.id).sort((a,b)=>b.gdp-a.gdp).slice(0,7).map((x,i)=>'<div class="row"><span>'+(i+1)+'. '+flagImg(x.flag)+' '+x.name+'</span><b>$'+fmt(x.gdp)+' млрд</b></div>').join('');
+$('cityInfo').classList.add('hidden');
+}
+if(activeTab==='eco'){
+$('ecoInfo').innerHTML='<div class="row"><span>Цикл</span><b>'+CYCLE_NAMES[P.cycle]+'</b></div>'+
+'<div class="row"><span>ВВП / душу</span><b>$'+fmt(c.gdp)+' / $'+fmt(c.gdp*1000/Math.max(.1,c.pop))+'</b></div>'+
+'<div class="row"><span>Долг / Рейтинг</span><b>'+fmt(P.debt)+' · '+creditRating()+'</b></div>'+
+'<div class="row"><span>Инфляция</span><b>'+P.inflation.toFixed(1)+'%</b></div>'+
+'<div class="row"><span>Доходы</span><b class="pos">+$'+fmt1(budget.totalRev)+'/м</b></div>'+
+'<div class="row"><span>Расходs</span><b class="neg">-$'+fmt1(budget.totalExp)+'/м</b></div>'+
+'<div class="row"><span>Баланс</span><b class="'+(budget.net>=0?'pos':'neg')+'">'+(budget.net>=0?'+':'')+'$'+fmt1(budget.net)+'/м</b></div>';
+const p=getProd(),k=getCons();
+$('resTable').innerHTML=RES_META.map(([r,n])=>'<div class="row"><span>'+n+'</span><b>'+fmt1(p[r])+' / '+fmt1(k[r])+' · '+fmt1(P.stock[r])+'</b></div>').join('');
+}
+if(activeTab==='build'){
+$('buildSpeedInfo').textContent=Math.round(buildSpeed()*100)+'% · '+buildSlots()+' проекта';
+$('buildBtns').innerHTML=Object.entries(BUILD_DEF).map(([k,d])=>'<button class="btn2" onclick="build(\''+k+'\')">'+d.n+'<small>$'+d.c+' · '+d.d+' дн.<br>'+d.desc+'</small></button>').join('');
+$('buildQueue').innerHTML=P.queue.length?P.queue.map((q,i)=>'<div class="row"><span>'+BUILD_DEF[q.type].n+'</span><b>'+(i<buildSlots()?Math.ceil(q.left/buildSpeed())+' дн.':'Ожидает')+'</b></div>').join(''):'<small>Очередь пуста</small>';
+$('buildOwned').innerHTML=Object.entries(BUILD_DEF).map(([k,d])=>'<div class="row"><span>'+d.n+'</span><b>'+P.buildings[k]+'</b></div>').join('');
+}
+if(activeTab==='army'){
+$('armyInfo').innerHTML='<div class="row"><span>Мощь</span><b>'+fmt(calcPower(c))+'</b></div>'+Object.entries(UNIT_DEF).map(([k,d])=>'<div class="row"><span>'+d.n+'</span><b>'+c.arm[k]+'</b></div>').join('');
+$('recruitBtns').innerHTML=Object.entries(UNIT_DEF).map(([k,d])=>'<button class="btn2" onclick="recruit(\''+k+'\')">'+d.n+'<small>$'+d.c+' · '+d.d+' дн. · ⚙'+d.s+' 🔩'+d.r+' 💻'+d.e+'</small></button>').join('');
+$('armyQueue').innerHTML=P.rqueue.length?P.rqueue.map((q,i)=>'<div class="row"><span>'+UNIT_DEF[q.type].n+'</span><b>'+(i<recruitSlots()?q.left+' дн.':'Ожидает')+'</b></div>').join(''):'<small>Пусто</small>';
+$('warsBox').innerHTML=G.wars.length?G.wars.map(w=>{const e=byId(w.enemy);return'<div style="padding:8px 0"><div class="row"><b>'+e.name+'</b><b>'+Math.round(w.progress)+'%</b></div><div class="warBar"><div style="width:'+((w.progress+100)/2)+'%"></div></div><button class="btnSm" onclick="toggleStance(\''+w.enemy+'\')">'+(w.stance==='off'?'🔥 Наступление':'🛡 Оборона')+'</button><button class="btnSm btnGreen" onclick="diplo(\'peace\',\''+w.enemy+'\')">Мир</button></div>'}).join(''):'<small>Мир</small>';
+}
+if(activeTab==='focus'){
+let focus=P.focusCur?'<div style="margin-bottom:8px">🔄 '+FOCUSES.find(f=>f.id===P.focusCur.id).n+' · '+P.focusCur.left+' дн.</div>':'<small>Выбери фокус:</small>';
+focus+=FOCUSES.map(f=>{const done=P.focusDone.includes(f.id);return'<div style="padding:8px 0"><b>'+f.n+'</b><br><small>'+f.desc+' · '+f.d+' дн.</small><br><button '+(done||P.focusCur?'disabled':'')+' onclick="startFocus(\''+f.id+'\')">'+(done?'✅':'Выбрать')+'</button></div>'}).join('');
+$('focusInfo').innerHTML=focus;
+$('techInfo').innerHTML=Object.entries(TECH_DEF).map(([k,t])=>{
+const active=k===P.tech.focus,progress=active?P.tech.progress:P.research[k];
+return'<div style="padding:8px 0"><div class="row"><span>'+t.n+'</span><b>Ур. '+P.tech[k]+'</b></div><div class="prog"><div style="width:'+clamp(progress,0,100)+'%"></div></div><button class="'+(active?'btnGreen':'btn2')+'" onclick="setTech(\''+k+'\')">'+(active?Math.floor(progress)+'%':'Изучать')+'</button></div>';
+}).join('');
+}
+uiDirty=false;
+}
+
+function showCities(id){
+const cities=CITIES[id];if(!cities)return;
+const c=byId(id);
+let html='<h3>🏙 Города: '+c.name+'</h3>';
+cities.forEach(city=>{
+html+='<div class="cityRow"><div><span class="cityName">'+city[0]+'</span> <span class="cityPop">'+city[1]+' млн</span><div class="cityDesc">'+city[2]+'</div></div></div>';
+});
+$('cityInfo').innerHTML=html;
+$('cityInfo').classList.remove('hidden');
+$('cityInfo').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
 function showTab(name,btn){
- if(!['map','eco','build','army','focus'].includes(name))return;
- activeTab=name;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));$('tab-'+name).classList.add('active');
- document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));if(btn)btn.classList.add('on');
- if(name==='map'){resizeCanvas();clampCam()}renderPanels();
+if(!['map','eco','build','army','focus'].includes(name))return;
+activeTab=name;
+document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+$('tab-'+name).classList.add('active');
+document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));
+if(btn)btn.classList.add('on');
+if(name==='map'){resizeCanvas();clampCam()}
+renderPanels();
 }
-function buildSaveObj(){return{v:3,scenario:'1992',P,C,relations,G:{...G,date:[G.date.getFullYear(),G.date.getMonth(),G.date.getDate()],speed:0}}}
-function saveGame(silent){if(!P)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(buildSaveObj()));$('continueBtn').classList.remove('hidden');if(!silent)notify('Сохранено в браузере на этом устройстве.')}catch(e){if(!silent||!storageWarned){storageWarned=true;notify('Браузер не разрешил сохранение. Используй экспорт кода.')}}}
-function checkTree(x,depth=0){if(depth>14)throw Error('Слишком сложный файл');if(typeof x==='number'&&(!Number.isFinite(x)||Math.abs(x)>1e12))throw Error('Некорректное число');if(x&&typeof x==='object')Object.entries(x).forEach(([k,v])=>{if(['__proto__','constructor','prototype'].includes(k))throw Error('Недопустимое поле');checkTree(v,depth+1)})}
+
+function buildSaveObj(){return{v:4,scenario:'1992',P,C,relations,G:{...G,date:[G.date.getFullYear(),G.date.getMonth(),G.date.getDate()],speed:0,events:G.events}}}
+function saveGame(silent){if(!P)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(buildSaveObj()));$('continueBtn').classList.remove('hidden');if(!silent)alert('Сохранено')}catch(e){}}
 function applySaveObj(s){
- checkTree(s);
- if(!s||s.v!==3||s.scenario!=='1992'||!s.P||!s.G||!Array.isArray(s.C))throw Error('Нужен экспорт именно этой сборки 1992 года');
- const p=s.P,g=s.G;
- if(s.C.length<1||s.C.length>500)throw Error('Некорректный список стран');
- const ids=new Set();const validId=id=>typeof id==='string'&&/^[a-z0-9_-]{1,32}$/.test(id)&&!['__proto__','constructor','prototype'].includes(id);
- s.C.forEach(c=>{
-  if(!validId(c.id)||ids.has(c.id)||typeof c.name!=='string'||typeof c.flag!=='string'||typeof c.color!=='string')throw Error('Некорректная страна');
-  ids.add(c.id);
-  for(const k of ['gdp','pop','money','debt',...RES_META.map(x=>x[0])])if(!Number.isFinite(c[k])||c[k]<0)throw Error('Некорректные показатели страны');
-  if(c.gdp<=0||!c.arm)throw Error('Некорректная экономика или армия');
-  Object.keys(UNIT_DEF).forEach(k=>{if(!Number.isInteger(c.arm[k])||c.arm[k]<0)throw Error('Некорректная армия')});
- });
- if(!ids.has(p.id)||s.C.some(c=>!ids.has(c.owner)))throw Error('Не найден владелец территории');
- for(const k of ['money','debt','stability','pp','inflation','stimUntil','taxPop','taxCorp','social','edu','police'])if(!Number.isFinite(p[k])||p[k]<0)throw Error('Некорректное состояние игрока');
- if(!Number.isInteger(p.cycle)||p.cycle<0||p.cycle>4)throw Error('Некорректный цикл');
- for(const [obj,keys] of [[p.buildings,Object.keys(BUILD_DEF)],[p.stock,RES_META.map(x=>x[0])],[p.tech,Object.keys(TECH_DEF)],[p.research,Object.keys(TECH_DEF)]])keys.forEach(k=>{if(!obj||!Number.isFinite(obj[k])||obj[k]<0)throw Error('Повреждены ресурсы или технологии')});
- if(!Object.keys(TECH_DEF).includes(p.tech.focus)||!Number.isFinite(p.tech.progress))throw Error('Повреждено исследование');
- for(const [list,defs] of [[p.queue,BUILD_DEF],[p.rqueue,UNIT_DEF]]){if(!Array.isArray(list)||list.length>30)throw Error('Повреждена очередь');list.forEach(q=>{if(!Object.keys(defs).includes(q.type)||!Number.isFinite(q.left)||!Number.isFinite(q.total)||q.total<=0)throw Error('Повреждён проект')})}
- if(!Array.isArray(p.trades)||!Array.isArray(p.focusDone))throw Error('Повреждены договоры или фокусы');
- if(p.focusCur&&!FOCUSES.some(f=>f.id===p.focusCur.id))throw Error('Неизвестный фокус');
- if(p.justifying&&!ids.has(p.justifying.id))throw Error('Неизвестная цель войны');
- if(!Array.isArray(g.wars)||g.wars.some(w=>!ids.has(w.enemy)||!Number.isFinite(w.progress)))throw Error('Повреждены войны');
- if(!Array.isArray(g.events)||g.events.length>100)throw Error('Повреждены события');
- g.events.forEach(e=>{if(typeof e.title!=='string'||typeof e.text!=='string'||!Array.isArray(e.options)||!e.options.length)throw Error('Повреждено событие');e.options.forEach(o=>{if(!Array.isArray(o)||typeof o[0]!=='string'||!o[1]||typeof o[1]!=='object')throw Error('Повреждено решение');if(o[1].enemy&&!ids.has(o[1].enemy))throw Error('Неизвестная страна события')})});
- if(!Number.isInteger(g.day)||g.day<0||!Array.isArray(g.date)||g.date.length!==3)throw Error('Повреждена дата');
- const date=new Date(g.date[0],g.date[1],g.date[2],12);
- if(!Number.isFinite(date.getTime())||date.getFullYear()<1992||date.getMonth()!==g.date[1]||date.getDate()!==g.date[2])throw Error('Некорректная дата');
- RES_META.forEach(([r])=>{if(!g.prices||!Number.isFinite(g.prices[r])||g.prices[r]<=0)throw Error('Повреждены цены')});
- closeSaveModal(false);C=s.C;rebuildCMap();P=p;P.truces=P.truces||{};relations=s.relations||{};
- G={...g,date,selected:P.id,started:true,speed:0,prevSpeed:0,inEvent:g.events.length>0,fired:g.fired||{}};
- if(!['pol','gdp','oil','dip'].includes(G.mapMode))G.mapMode='pol';
- if(mapReady)addMinorCountries();computeLabels();simAcc=0;$('start').style.display='none';$('log').innerHTML='';
- syncSliders();setSpeed(0);setMapMode(G.mapMode);showTab('map',$('tabs').children[0]);
- resizeCanvas();resetCam(true);renderEvent();addLog('💾 Партия загружена. Время на паузе.');
+if(!s||s.v!==4||!s.P||!s.G||!Array.isArray(s.C))throw Error('Неверный формат');
+C=s.C;rebuildCMap();P=s.P;P.truces=P.truces||{};
+relations=s.relations||{};
+G={...s.G,date:new Date(s.G.date[0],s.G.date[1],s.G.date[2],12),selected:P.id,started:true,speed:0,inEvent:s.G.events&&s.G.events.length>0};
+if(mapReady)addMinorCountries();computeLabels();
+simAcc=0;$('start').style.display='none';$('log').innerHTML='';
+syncSliders();setSpeed(0);showTab('map',$('tabs').children[0]);
+resizeCanvas();resetCam(true);renderPanels();
 }
-function loadGame(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw){notify('Сохранение не найдено.');return}applySaveObj(JSON.parse(raw))}catch(e){alert('Не удалось загрузить: '+e.message)}}
+function loadGame(){try{const raw=localStorage.getItem(SAVE_KEY);if(raw)applySaveObj(JSON.parse(raw))}catch(e){alert('Ошибка: '+e.message)}}
 function openSaveModal(){if(saveOpen)return;saveSpeed=G.speed;saveOpen=true;setSpeed(0);$('saveText').value=P?JSON.stringify(buildSaveObj()):'';$('saveModal').classList.remove('hidden')}
-function closeSaveModal(resume=true){$('saveModal').classList.add('hidden');const wasOpen=saveOpen;saveOpen=false;if(resume&&wasOpen)setSpeed(saveSpeed)}
-async function exportSave(){if(!P){notify('Сначала начни или загрузи партию.');return}const raw=JSON.stringify(buildSaveObj()),ta=$('saveText');ta.value=raw;ta.focus();ta.select();try{if(!navigator.clipboard)throw Error('Нет доступа к буферу');await navigator.clipboard.writeText(raw);notify('Код скопирован. Сохрани его в отдельной заметке.')}catch(e){notify('Код показан в поле. Выбери весь текст и нажми «Копировать».')}}
-function importSave(){try{const raw=$('saveText').value.trim();if(!raw)return;if(raw.length>500000)throw Error('Код слишком большой');const s=JSON.parse(raw);if(P&&!confirm('Заменить текущую партию импортированным сохранением?'))return;applySaveObj(s);saveGame(true)}catch(e){alert('Не удалось импортировать: '+e.message)}}
-function resetToMenu(){saveGame(true);closeSaveModal(false);setSpeed(0);G.started=false;G.inEvent=false;P=null;$('eventModal').classList.add('hidden');$('start').style.display='block';renderMenu()}
+function closeSaveModal(){$('saveModal').classList.add('hidden');saveOpen=false;setSpeed(saveSpeed)}
+function exportSave(){if(!P)return;const ta=$('saveText');ta.value=JSON.stringify(buildSaveObj());ta.focus();ta.select();try{navigator.clipboard.writeText(ta.value);alert('Скопировано!')}catch(e){}}
+function importSave(){try{const raw=$('saveText').value.trim();if(!raw)return;if(P&&!confirm('Заменить партию?'))return;applySaveObj(JSON.parse(raw));saveGame(true);closeSaveModal()}catch(e){alert('Ошибка: '+e.message)}}
+function resetToMenu(){saveGame(true);closeSaveModal();setSpeed(0);G.started=false;P=null;$('start').style.display='block';renderMenu()}
+
 function countryFill(c,warSet){
- if(G.mapMode==='gdp'){const t=clamp(Math.log10(Math.max(1,c.gdp))/4,0,1);return `rgb(${Math.round(30+t*40)},${Math.round(60+t*170)},${Math.round(90+t*50)})`}
- if(G.mapMode==='oil'){const t=clamp(c.oil/110,0,1);return `rgb(${Math.round(45+t*190)},${Math.round(55+t*115)},${Math.round(60-t*40)})`}
- if(G.mapMode==='dip'){if(P&&c.id===P.id)return '#22c55e';if(warSet.has(c.id))return '#ef4444';const r=relations[c.id]||0;return r>=15?'#3b82f6':r<=-30?'#f97316':'#475569'}
- return c.color;
+if(G.mapMode==='gdp'){const t=clamp(Math.log10(Math.max(1,c.gdp))/4,0,1);return'rgb('+Math.round(30+t*40)+','+Math.round(60+t*170)+','+Math.round(90+t*50)+')'}
+if(G.mapMode==='oil'){const t=clamp(c.oil/110,0,1);return'rgb('+Math.round(45+t*190)+','+Math.round(55+t*115)+','+Math.round(60-t*40)+')'}
+if(G.mapMode==='dip'){if(P&&c.id===P.id)return'#22c55e';if(warSet.has(c.id))return'#ef4444';const r=relations[c.id]||0;return r>=15?'#3b82f6':r<=-30?'#f97316':'#475569'}
+return c.color;
 }
 function drawMap(now,dt){
- ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#092138';ctx.fillRect(0,0,viewW,viewH);
- if(!mapReady){ctx.fillStyle='#dbeafe';ctx.font='14px Arial';ctx.textAlign='center';ctx.fillText('Карта ещё не загружена.',viewW/2,viewH/2);ctx.fillText('Для неё нужен доступ к интернету.',viewW/2,viewH/2+24);return}
- const smooth=1-Math.exp(-Math.max(1,dt)/65);
- cam.x+=(cam.tx-cam.x)*smooth;cam.y+=(cam.ty-cam.y)*smooth;cam.z+=(cam.tz-cam.z)*smooth;
- ctx.save();ctx.translate(cam.x,cam.y);ctx.scale(cam.z,cam.z);
- const iz=1/cam.z,warSet=new Set(G.wars.map(w=>w.enemy)),pulse=.65+.35*Math.sin(now/250);
- for(const f of allFeatures){
-  if(f.b[1][0]*cam.z+cam.x<0||f.b[0][0]*cam.z+cam.x>viewW||f.b[1][1]*cam.z+cam.y<0||f.b[0][1]*cam.z+cam.y>viewH)continue;
-  const c=byId(f.id),owner=c?ownerOf(c):null;
-  ctx.fillStyle=owner?countryFill(owner,warSet):'#26354b';ctx.fill(f.path);
-  ctx.lineWidth=.65*iz;ctx.strokeStyle='#08101a';
-  if(owner&&P&&owner.id===P.id){ctx.lineWidth=1.5*iz;ctx.strokeStyle='#fbbf24'}
-  if(owner&&owner.id===G.selected){ctx.lineWidth=2*iz;ctx.strokeStyle='#fff'}
-  if(owner&&warSet.has(owner.id)){ctx.lineWidth=2.4*iz;ctx.strokeStyle=`rgba(239,68,68,${pulse})`}
-  ctx.stroke(f.path);
- }
- if(P)G.wars.forEach(w=>{const e=byId(w.enemy),c=pc();if(!e)return;ctx.beginPath();ctx.moveTo(c.lx,c.ly);ctx.lineTo(e.lx,e.ly);ctx.strokeStyle='#ef4444';ctx.lineWidth=2*iz;ctx.setLineDash([6*iz,4*iz]);ctx.lineDashOffset=-now/45*iz;ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0});
- ctx.textAlign='center';ctx.textBaseline='middle';
- C.forEach(c=>{
-  if(c.owner!==c.id)return;const selected=c.id===G.selected||(P&&c.id===P.id);
-  if(!selected&&!(c.major&&(c.gdp>=120||cam.z>=1.35))&&!(cam.z>=2.8))return;
-  const sx=c.lx*cam.z+cam.x,sy=c.ly*cam.z+cam.y;
-  if(sx<-50||sx>viewW+50||sy<-20||sy>viewH+20)return;
-  ctx.font=`${13*iz}px Arial`;ctx.fillStyle='#fff';ctx.fillText(c.flag,c.lx,c.ly-5*iz);
-  ctx.font=`700 ${9.5*iz}px Arial`;ctx.lineWidth=2.5*iz;ctx.strokeStyle='#07101b';
-  ctx.strokeText(c.name,c.lx,c.ly+10*iz);ctx.fillText(c.name,c.lx,c.ly+10*iz);
- });
- ctx.restore();
+ctx.setTransform(dpr,0,0,dpr,0,0);
+ctx.fillStyle='#092138';ctx.fillRect(0,0,viewW,viewH);
+if(!mapReady){ctx.fillStyle='#dbeafe';ctx.font='14px Arial';ctx.textAlign='center';ctx.fillText('Загрузка карты…',viewW/2,viewH/2);return}
+const smooth=1-Math.exp(-Math.max(1,dt)/65);
+cam.x+=(cam.tx-cam.x)*smooth;cam.y+=(cam.ty-cam.y)*smooth;cam.z+=(cam.tz-cam.z)*smooth;
+ctx.save();ctx.translate(cam.x,cam.y);ctx.scale(cam.z,cam.z);
+const iz=1/cam.z,warSet=new Set(G.wars.map(w=>w.enemy)),pulse=.65+.35*Math.sin(now/250);
+for(const f of allFeatures){
+if(f.b[1][0]*cam.z+cam.x<0||f.b[0][0]*cam.z+cam.x>viewW||f.b[1][1]*cam.z+cam.y<0||f.b[0][1]*cam.z+cam.y>viewH)continue;
+const c=byId(f.id),owner=c?ownerOf(c):null;
+ctx.fillStyle=owner?countryFill(owner,warSet):'#26354b';ctx.fill(f.path);
+ctx.lineWidth=.65*iz;ctx.strokeStyle='#08101a';
+if(owner&&P&&owner.id===P.id){ctx.lineWidth=1.5*iz;ctx.strokeStyle='#fbbf24'}
+if(owner&&owner.id===G.selected){ctx.lineWidth=2*iz;ctx.strokeStyle='#fff'}
+if(owner&&warSet.has(owner.id)){ctx.lineWidth=2.4*iz;ctx.strokeStyle='rgba(239,68,68,'+pulse+')'}
+ctx.stroke(f.path);
 }
+if(P)G.wars.forEach(w=>{
+const e=byId(w.enemy),c=pc();if(!e)return;
+ctx.beginPath();ctx.moveTo(c.lx,c.ly);ctx.lineTo(e.lx,e.ly);
+ctx.strokeStyle='#ef4444';ctx.lineWidth=2*iz;
+ctx.setLineDash([6*iz,4*iz]);ctx.lineDashOffset=-now/45*iz;
+ctx.stroke();ctx.setLineDash([]);ctx.lineDashOffset=0;
+});
+ctx.textAlign='center';ctx.textBaseline='middle';
+C.forEach(c=>{
+if(c.owner!==c.id)return;
+const sel=c.id===G.selected||(P&&c.id===P.id);
+if(!sel&&!(c.major&&(c.gdp>=120||cam.z>=1.35))&&!(cam.z>=2.8))return;
+const sx=c.lx*cam.z+cam.x,sy=c.ly*cam.z+cam.y;
+if(sx<-50||sx>viewW+50||sy<-20||sy>viewH+20)return;
+ctx.font=(13*iz)+'px Arial';ctx.fillText(c.flag,c.lx,c.ly-5*iz);
+ctx.font='700 '+(9.5*iz)+'px Arial';ctx.lineWidth=2.5*iz;ctx.strokeStyle='#07101b';
+ctx.strokeText(c.name,c.lx,c.ly+10*iz);ctx.fillStyle='#fff';ctx.fillText(c.name,c.lx,c.ly+10*iz);
+});
+ctx.restore();
+}
+
 function loop(now){
- requestAnimationFrame(loop);
- if(document.hidden){lastT=0;return}
- const dt=lastT?Math.min(100,now-lastT):16;lastT=now;
- if(!fpsStart)fpsStart=now;fpsFrames++;
- if(now-fpsStart>=1000){$('fps').textContent=Math.round(fpsFrames*1000/(now-fpsStart))+' FPS';fpsStart=now;fpsFrames=0}
- if(!G.started&&mapReady&&menuSize!==C.length)renderMenu();
- if(P&&G.started&&G.speed>0&&!G.inEvent&&!saveOpen){
-  simAcc+=dt;const step=SPEEDS[G.speed];let count=0;
-  while(simAcc>=step&&count<8){simAcc-=step;tickDay();count++;if(!G.speed||G.inEvent||saveOpen)break}
- }
- if(P&&G.started&&activeTab==='map'&&!saveOpen&&!G.inEvent)drawMap(now,dt);
- if(uiDirty&&P&&G.started&&now-lastUI>=400){renderPanels();lastUI=now}
+requestAnimationFrame(loop);
+if(document.hidden){lastT=0;return}
+const dt=lastT?Math.min(100,now-lastT):16;lastT=now;
+if(!fpsStart)fpsStart=now;fpsFrames++;
+if(now-fpsStart>=1000){$('fps').textContent=Math.round(fpsFrames*1000/(now-fpsStart))+' FPS';fpsStart=now;fpsFrames=0}
+if(!G.started&&mapReady&&menuSize!==C.length)renderMenu();
+if(P&&G.started&&G.speed>0&&!G.inEvent&&!saveOpen){
+simAcc+=dt;const step=SPEEDS[G.speed];let count=0;
+while(simAcc>=step&&count<8){simAcc-=step;tickDay();count++;if(!G.speed||G.inEvent||saveOpen)break}
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden){saveGame(true);setSpeed(0);saveSpeed=0;G.prevSpeed=0;pts.clear();dragMoved=true;lastPinch=null}lastT=0;fpsStart=0;fpsFrames=0;simAcc=0});
+if(P&&G.started&&activeTab==='map'&&!saveOpen&&!G.inEvent)drawMap(now,dt);
+if(uiDirty&&P&&G.started&&now-lastUI>=400){renderPanels();lastUI=now}
+}
+document.addEventListener('visibilitychange',()=>{
+if(document.hidden){saveGame(true);setSpeed(0);saveSpeed=0;G.prevSpeed=0;pts.clear();dragMoved=true;lastPinch=null}
+lastT=0;fpsStart=0;fpsFrames=0;simAcc=0;
+});
 window.addEventListener('pagehide',()=>saveGame(true));
-$('fps').textContent='— FPS';
 renderMenu();resizeCanvas();resetCam(true);
 requestAnimationFrame(loop);
 </script>
