@@ -6,6 +6,7 @@
 <title>Millennium World 1992</title>
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0b0f17;--card:#182234;--border:#293852;--text:#e6edf7;--muted:#8fa3bf;--accent:#3b82f6;--green:#22c55e;--red:#ef4444;--amber:#f59e0b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -208,7 +209,6 @@ const LEADERS={
 '795':'Сапармурат Ниязов — Президент Туркменистана','440':'Витаутас Ландсбергис — Председатель Литвы',
 '428':'Анатолийс Горбуновс — Председатель Латвии','233':'Арнольд Рюйтель — Председатель Эстонии'
 };
-// === ГОРОДА: [название, население(млн), описание, долгота, широта] ===
 const CITY={
 '643':[['Москва',8.9,'Столица, финансы, IT',37.62,55.75],['Санкт-Петербург',5.0,'Порт, судостроение',30.34,59.94],['Новосибирск',1.4,'Наука, химия',82.93,55.03],['Екатеринбург',1.4,'Металлургия Урала',60.61,56.84]],
 '840':[['Вашингтон',0.5,'Столица, Пентагон',-77.04,38.91],['Нью-Йорк',7.3,'Уолл-стрит, финансы',-74.01,40.71],['Лос-Анджелес',3.5,'Аэрокосмос, медиа',-118.24,34.05],['Хьюстон',1.7,'Нефть, NASA',-95.37,29.76]],
@@ -237,7 +237,6 @@ const CITY={
 '484':[['Мехико',9.2,'Столица, финансы',-99.13,19.43],['Гвадалахара',5.3,'IT-хаб',-103.35,20.66]],
 '368':[['Багдад',7.5,'Столица, нефть',44.36,33.31],['Басра',1.4,'Порт, нефть',47.78,30.51]]
 };
-// id, название, флаг, долгота, широта, цвет, ВВП, население, казна, долг, ресурсы[9], армия[5]
 const C0=[
 ['643','Россия','ru',94,62,'#3f8f5c',460,148,65,104,[96,60,60,25,30,15,18,88,56],[28,15,13,12,9]],
 ['840','США','us',-99,39,'#2563eb',6520,256,440,4000,[80,88,65,18,40,35,100,165,128],[35,20,16,23,12]],
@@ -323,7 +322,6 @@ const CB=[-.02,-.008,.005,.018,.032];
 let C=[],CM={},P=null,rel={};
 let G={date:new Date(1992,0,1),speed:0,prevSpeed:1,selected:null,wars:[],day:0,started:false,inEvent:false,fired:{},mapMode:'pol',prices:{...DEF_PRICE}};
 let active='map',saveOpen=false,saveSpeed=0,dirty=true,acc=0;
-// ===== Страны и постройки =====
 function initCountries(){
   C=C0.map(a=>{
     const o={id:a[0],name:a[1],flag:a[2],lon:a[3],lat:a[4],color:a[5],gdp:a[6],pop:a[7],money:a[8],debt:a[9],res:{},
@@ -366,7 +364,6 @@ function initialBuildings(c){
   });
   return b;
 }
-// ===== Меню =====
 function hasSave(){try{return !!localStorage.getItem(KEY)}catch(e){return false}}
 function renderMenu(){
   $('countryList').innerHTML=C0.map(a=>
@@ -411,7 +408,6 @@ function showGame(){
   resetCam(true);
   render();
 }
-// ===== Экономика =====
 function prod(){
   const c=me(),b=P.b,i=1+P.tech.ind*.08,t=1+P.tech.it*.12;
   return{
@@ -472,7 +468,6 @@ function atWar(id){return G.wars.find(w=>w.enemy===id)}
 function buildSpeed(){return 1+P.b.civil*.05+P.b.infra*.02}
 function buildSlots(){return Math.min(4,1+Math.floor(P.b.civil/5))}
 function recruitSlots(){return Math.min(4,1+Math.floor(P.b.mil/3))}
-// ===== Время =====
 function setSpeed(s){
   s=Number(s);
   if(!Number.isInteger(s)||s<0||s>4)return;
@@ -599,7 +594,6 @@ function winReparations(e){
   G.wars=G.wars.filter(w=>w.enemy!==e.id);
   addLog('🕊 Репарации от '+e.name+': $'+fmt1(amount)+' млрд');
 }
-// ===== События =====
 const HIST=[
 {d:'1992-1-2',c:'643',t:'Либерализация цен',x:'Начинаются экономические реформы в России.',o:[
   ['Быстрые реформы: ВВП −3%, инфляция +6',()=>{me().gdp*=.97;P.inflation+=6;P.stability=clamp(P.stability-6,5,100)}],
@@ -626,7 +620,6 @@ function checkHistory(){
   G.fired[key]=true;
   openModal(e.t,e.x,e.o);
 }
-// ===== Модальные окна =====
 function openModal(title,text,opts){
   if(P&&G.started&&!G.inEvent){G.prevSpeed=G.speed||1;G.inEvent=true;G.speed=0;updateSpeed()}
   $('mTitle').textContent=title;
@@ -647,7 +640,6 @@ function closeModal(){
   render();
   dirty=true;
 }
-// ===== Действия игрока =====
 function syncSliders(){
   if(!P)return;
   [['TaxPop','taxPop'],['TaxCorp','taxCorp'],['Social','social'],['Edu','edu'],['Police','police']].forEach(p=>{
@@ -751,7 +743,6 @@ function diplo(a,target){
   }
   render();dirty=true;
 }
-// ===== Интерфейс =====
 function updateHUD(){
   if(!P)return;
   const c=me(),b=budget(),p=prod(),k=cons();
@@ -864,7 +855,6 @@ function render(){
   }
   dirty=false;
 }
-// === НОВАЯ ФУНКЦИЯ: карточка города по клику на карте ===
 function showCityInfo(c,city){
   const name=city[0],pop=city[1],desc=city[2],lon=city[3],lat=city[4];
   const cPop=c.pop*1000;
@@ -913,7 +903,6 @@ function renderResbar(){
     '<span class="pill" onclick="showResInfo(\'pp\')">⭐ <b id="hudPP">0</b></span>'+
     R.map(r=>'<span class="pill" onclick="showResInfo(\''+r+'\')">'+RI[r][0]+' <b id="r_'+r+'">0</b></span>').join('');
 }
-// ===== Сохранения =====
 function saveObj(){
   return{v:3,P,C,rel,G:{...G,date:[G.date.getFullYear(),G.date.getMonth(),G.date.getDate()],speed:0}};
 }
@@ -1120,7 +1109,6 @@ canvas.addEventListener('wheel',e=>{
   const r=canvas.getBoundingClientRect();
   zoomBy(e.deltaY<0?1.18:1/1.18,e.clientX-r.left,e.clientY-r.top);
 },{passive:false});
-// === НОВАЯ: проверка клика по городу ===
 function findCityAt(lx,ly){
   let best=null,bestD=Infinity;
   C.forEach(c=>{
@@ -1137,12 +1125,10 @@ function findCityAt(lx,ly){
   });
   return best;
 }
-// === ОБНОВЛЁННАЯ: клик по карте (город → страна) ===
 function pickCountry(x,y){
   if(!proj)return;
   const r=canvas.getBoundingClientRect();
   const lx=(x-r.left-cam.x)/cam.z,ly=(y-r.top-cam.y)/cam.z;
-  // Сначала проверяем клик по городу
   const hitCity=findCityAt(lx,ly);
   if(hitCity){
     G.selected=hitCity.c.id;
@@ -1182,20 +1168,20 @@ function countryFill(c,warSet){
   }
   return c.color;
 }
-// ===== Подписи стран (без наложений) =====
+// ===== Подписи стран: Cinzel, тень вместо прямоугольника =====
 function drawLabels(iz){
-  const fs=clamp(9+cam.z*1.2,9,16);
+  const fs=clamp(9+cam.z*1.3,9,18);
   const list=C.filter(c=>c.owner===c.id&&(c.major||cam.z>=2.8));
   const score=c=>(c.id===G.selected?3e9:0)+(P&&c.id===P.id?2e9:0)+c.gdp;
   list.sort((a,b)=>score(b)-score(a));
   const placed=[];
-  ctx.font='700 '+(fs*iz)+'px Arial';
+  ctx.font='700 '+(fs*iz)+'px Cinzel, Georgia, serif';
   ctx.textAlign='center';ctx.textBaseline='middle';
   for(const c of list){
     const sx=c.lx*cam.z+cam.x,sy=c.ly*cam.z+cam.y;
     if(sx<-40||sx>cw+40||sy<-20||sy>ch+20)continue;
     const tw=ctx.measureText(c.name).width;
-    const w=tw+10*iz,h=fs*iz*1.6;
+    const w=tw+10*iz,h=fs*iz*2;
     const bx=sx-(w*cam.z)/2,by=sy-(h*cam.z)/2,bw=w*cam.z,bh=h*cam.z;
     let clash=false;
     for(const p of placed){
@@ -1204,10 +1190,19 @@ function drawLabels(iz){
     if(clash)continue;
     placed.push({x:bx,y:by,w:bw,h:bh});
     const isMine=P&&c.id===P.id;
-    ctx.fillStyle=isMine?'rgba(120,80,0,.85)':'rgba(7,16,27,.75)';
-    ctx.fillRect(c.lx-w/2,c.ly-h/2,w,h);
-    ctx.fillStyle=isMine?'#fde68a':'#ffffff';
+    const isSel=G.selected===c.id;
+    // Мягкая тень вместо прямоугольника
+    ctx.shadowColor=isMine?'rgba(251,191,36,.7)':(isSel?'rgba(255,255,255,.6)':'rgba(0,0,0,.85)');
+    ctx.shadowBlur=6*iz;
+    ctx.shadowOffsetX=0;ctx.shadowOffsetY=1*iz;
+    // Цвет текста
+    if(isMine)ctx.fillStyle='#fbbf24';
+    else if(isSel)ctx.fillStyle='#ffffff';
+    else ctx.fillStyle='rgba(255,255,255,.88)';
     ctx.fillText(c.name,c.lx,c.ly);
+    // Сброс тени
+    ctx.shadowColor='transparent';
+    ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
   }
 }
 function drawMap(now,dt){
@@ -1250,7 +1245,7 @@ function drawMap(now,dt){
       types.forEach((k,i)=>ctx.fillText(UE[k],c.lx+(i-types.length/2)*16*iz,c.ly+24*iz));
     });
   }
-  // === ГОРОДЫ НА КАРТЕ ===
+  // Города на карте
   if(cam.z>=1.0){
     C.forEach(c=>{
       if(c.owner!==c.id)return;
@@ -1264,12 +1259,10 @@ function drawMap(now,dt){
         const name=city[0],pop=city[1];
         const rad=clamp(Math.sqrt(pop)*1.3+.4,1.2,7);
         const col=isMine?'#fbbf24':(isSelected?'#fde68a':'#e2e8f0');
-        // Тень
         ctx.beginPath();
         ctx.arc(p[0]+.6*iz,p[1]+.6*iz,rad*iz,0,Math.PI*2);
         ctx.fillStyle='rgba(0,0,0,.45)';
         ctx.fill();
-        // Точка
         ctx.beginPath();
         ctx.arc(p[0],p[1],rad*iz,0,Math.PI*2);
         ctx.fillStyle=col;
@@ -1277,14 +1270,14 @@ function drawMap(now,dt){
         ctx.lineWidth=Math.max(.8,1.2*iz);
         ctx.strokeStyle=isMine?'#f59e0b':'#0f172a';
         ctx.stroke();
-        // Название города
         if(pop>=3||cam.z>=2.5){
-          ctx.font='700 '+(Math.max(7,8+rad*.5)*iz)+'px Arial';
+          ctx.font='700 '+(Math.max(7,8+rad*.5)*iz)+'px Cinzel, Georgia, serif';
           ctx.textAlign='left';ctx.textBaseline='middle';
-          ctx.fillStyle='rgba(0,0,0,.55)';
-          ctx.fillText(name,p[0]+(rad+2.5)*iz+.5*iz,p[1]+.5*iz);
+          ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=4*iz;
+          ctx.shadowOffsetX=0;ctx.shadowOffsetY=1*iz;
           ctx.fillStyle=isMine?'#fef3c7':'rgba(255,255,255,.92)';
           ctx.fillText(name,p[0]+(rad+2.5)*iz,p[1]);
+          ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
         }
       });
     });
@@ -1292,7 +1285,6 @@ function drawMap(now,dt){
   drawLabels(iz);
   ctx.restore();
 }
-// ===== Торговля ресурсами между странами =====
 let tradeLog={};
 function sellerFor(res,need){
   let best=null,bestScore=-1;
@@ -1333,7 +1325,7 @@ function importResources(){
   });
   tradeLog=res;
 }
-// ===== Главный цикл =====
+// ===== Главный цикл — замедлен в 5 раз =====
 let last=0,frames=0,fpsT=0,uiT=0;
 function loop(t){
   requestAnimationFrame(loop);
@@ -1348,7 +1340,7 @@ function loop(t){
   }
   if(P&&G.started&&G.speed>0&&!G.inEvent&&!saveOpen){
     acc+=dt;
-    const step=[0,500,220,90,30][G.speed];
+    const step=[0,2500,1100,450,150][G.speed];
     let n=0;
     while(acc>=step&&n<8){
       acc-=step;
@@ -1370,7 +1362,6 @@ document.addEventListener('visibilitychange',()=>{
   last=0;fpsT=0;frames=0;acc=0;
 });
 window.addEventListener('pagehide',()=>saveGame(true));
-// ===== Запуск =====
 renderResbar();
 initCountries();
 renderMenu();
