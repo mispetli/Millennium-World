@@ -791,9 +791,9 @@ function render(){
       '<p class="muted" style="font-size:12px">Производство / потребление / склад.</p>';
     $('techBtns').innerHTML=Object.keys(TECH).map(k=>{
       const on=P.tech.focus===k,pr=P.techProg[k]||0;
-      return '<button class="'+(on?'btnGreen':'btn2')+'" onclick="setTech(\''+k+'\')">'+TECH[k]+' · ур. '+P.tech[k]+(on?'<br>'+Math.floor(pr)+'%'+(P.techPaused?' · пауза':''):'')+'</button>'+
+      return '<button class="'+(on?'btnGreen':'btn2')+'" onclick="setTech(\''+k+'\')">'+TECH[k]+' · ур. '+P.tech[k]+(on?'<br>'+Math.floor(pr)+'%'+(P.techPaused?' · технология на паузе':''):'')+'</button>'+
         (on?'<div class="prog"><div style="width:'+clamp(pr,0,100)+'%"></div></div>'+
-          '<button class="btnAmb" onclick="toggleTechPause()">'+(P.techPaused?'▶ Продолжить исследование':'⏸ Поставить на паузу')+'</button>':'');
+          '<button class="btnAmb" onclick="toggleTechPause()">'+(P.techPaused?'▶ Продолжить технологию':'⏸ Поставить технологию на паузу')+'</button>':'');
     }).join('');
   }
   if(active==='build'){
