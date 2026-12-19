@@ -56,6 +56,14 @@ input[type=range]{width:100%;accent-color:var(--accent);height:25px}
 .warBar{height:10px;background:#7f1d1d;border-radius:5px;overflow:hidden;margin:5px 0}
 .warBar>div{height:100%;background:var(--green)}
 .leaderBox{display:flex;gap:9px;align-items:center;background:#0f1929;border:1px solid var(--border);border-radius:10px;padding:9px;margin:7px 0}
+.eventTablet{position:fixed;inset:0;z-index:110;background:rgba(4,9,16,.92);display:flex;align-items:center;justify-content:center;padding:14px}
+.eventTablet.hidden{display:none}
+.tabletBox{max-width:520px;width:100%;max-height:86vh;overflow:auto;background:#111a29;border:1px solid #526890;border-radius:16px;padding:16px;box-shadow:0 18px 60px rgba(0,0,0,.55)}
+.tabletHeader{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:9px;margin-bottom:9px}
+.portraitRow{display:flex;gap:12px;align-items:center}
+.leaderPortrait{width:82px;height:105px;object-fit:cover;border:2px solid #b79c65;border-radius:8px;background:#263349}
+.eventItem{border-left:3px solid #5b77a7;padding:7px 9px;margin:7px 0;background:rgba(36,52,78,.35);border-radius:0 7px 7px 0}
+.eventItem.war{border-left-color:#e15a50}.eventItem.election{border-left-color:#d6b866}.eventItem.attack{border-left-color:#ef4444}
 </style>
 </head>
 <body>
@@ -148,6 +156,12 @@ input[type=range]{width:100%;accent-color:var(--accent);height:25px}
 <div id="modal" class="modal hidden">
 <div class="box"><h2 id="mTitle"></h2><div id="mText"></div><div id="mBtns"></div></div>
 </div>
+<div id="eventTablet" class="eventTablet hidden" role="dialog" aria-modal="true">
+<div class="tabletBox">
+<div class="tabletHeader"><b id="tabletTitle">Исторический планшет</b><button class="btnRed" onclick="closeEventTablet()">✕</button></div>
+<div id="tabletContent"></div>
+</div>
+</div>
 <div id="saveModal" class="modal hidden">
 <div class="box">
 <h2>💾 Сохранение</h2>
@@ -208,6 +222,71 @@ const LEADERS={
 '795':'Сапармурат Ниязов — Президент Туркменистана','440':'Витаутас Ландсбергис — Председатель Литвы',
 '428':'Анатолийс Горбуновс — Председатель Латвии','233':'Арнольд Рюйтель — Председатель Эстонии'
 };
+const DEMOCRATIC_COUNTRIES=new Set(['840','276','250','826','380','124','076','356','410','036','032','792','616','724','392','484','818','586','818','566','710','682','360']);
+const LEADER_TIMELINES={
+'840':[['1993-01-20','Билл Клинтон','Bill Clinton','Демократическая партия'],['2001-01-20','Джордж Буш-мл.','George W. Bush','Республиканская партия'],['2009-01-20','Барак Обама','Barack Obama','Демократическая партия'],['2017-01-20','Дональд Трамп','Donald Trump','Республиканская партия'],['2021-01-20','Джо Байден','Joe Biden','Демократическая партия']],
+'643':[['1991-12-25','Борис Ельцин','Boris Yeltsin','Президент'],['2000-05-07','Владимир Путин','Vladimir Putin','Президент'],['2008-05-07','Дмитрий Медведев','Dmitry Medvedev','Президент'],['2012-05-07','Владимир Путин','Vladimir Putin','Президент']],
+'276':[['1991-10-03','Гельмут Коль','Helmut Kohl','ХДС'],['1998-10-27','Герхард Шрёдер','Gerhard Schroder','СДПГ'],['2005-11-22','Ангела Меркель','Angela Merkel','ХДС'],['2021-12-08','Олаф Шольц','Olaf Scholz','СДПГ']],
+'250':[['1981-05-21','Франсуа Миттеран','Francois Mitterrand','Социалистическая партия'],['1995-05-17','Жак Ширак','Jacques Chirac','Объединение в поддержку республики'],['2007-05-16','Николя Саркози','Nicolas Sarkozy','Союз за народное движение'],['2012-05-15','Франсуа Олланд','François Hollande','Социалистическая партия'],['2017-05-14','Эмманюэль Макрон','Emmanuel Macron','Вперёд!']],
+'826':[['1990-11-28','Джон Мейджор','John Major','Консервативная партия'],['1997-05-02','Тони Блэр','Tony Blair','Лейбористская партия'],['2007-06-27','Гордон Браун','Gordon Brown','Лейбористская партия'],['2010-05-11','Дэвид Кэмерон','David Cameron','Консервативная партия'],['2016-07-13','Тереза Мэй','Theresa May','Консервативная партия'],['2019-07-24','Борис Джонсон','Boris Johnson','Консервативная партия'],['2022-09-06','Лиз Трасс','Liz Truss','Консервативная партия'],['2022-10-25','Риши Сунак','Rishi Sunak','Консервативная партия']],
+'156':[['1989-11-09','Цзян Цзэминь','Jiang Zemin','Генсек КПК'],['2002-11-15','Ху Цзиньтао','Hu Jintao','Генсек КПК'],['2012-11-15','Си Цзиньпин','Xi Jinping','Генсек КПК']],
+'392':[['1991-11-05','Киити Миядзава','Kiichi Miyazawa','ЛДП'],['1993-08-09','Мории Хирото','Morihiro Hosokawa','Партия обновления'],['1996-01-11','Рютаро Хасимото','Ryutaro Hashimoto','ЛДП'],['2001-04-26','Дзюнъитиро Коидзуми','Junichiro Koizumi','ЛДП'],['2006-09-26','Синдзо Абэ','Shinzo Abe','ЛДП'],['2009-09-16','Юкио Хатояма','Yukio Hatoyama','Демократическая партия'],['2012-12-26','Синдзо Абэ','Shinzo Abe','ЛДП'],['2020-09-16','Ёсихидэ Суга','Yoshihide Suga','ЛДП'],['2021-10-04','Фумио Кисида','Fumio Kishida','ЛДП']],
+'124':[['1984-09-17','Брайан Малруни','Brian Mulroney','Прогрессивно-консервативная партия'],['1993-11-04','Жан Кретьен','Jean Chretien','Либеральная партия'],['2003-12-12','Пол Мартин','Paul Martin','Либеральная партия'],['2006-02-06','Стивен Харпер','Stephen Harper','Консервативная партия'],['2015-11-04','Джастин Трюдо','Justin Trudeau','Либеральная партия']],
+'036':[['1991-12-20','Пол Китинг','Paul Keating','Лейбористская партия'],['1996-03-11','Джон Ховард','John Howard','Либеральная партия'],['2007-12-03','Кевин Радд','Kevin Rudd','Лейбористская партия'],['2013-09-18','Тони Абботт','Tony Abbott','Либеральная партия'],['2015-09-15','Малкольм Тёрнбулл','Malcolm Turnbull','Либеральная партия'],['2018-08-24','Скотт Моррисон','Scott Morrison','Либеральная партия'],['2022-05-23','Энтони Албаниз','Anthony Albanese','Лейбористская партия']],
+'356':[['1991-06-21','П.В. Нарасимха Рао','P. V. Narasimha Rao','ИНК'],['1996-05-16','Атал Бихари Ваджпаи','Atal Bihari Vajpayee','БДП'],['2004-05-22','Манмохан Сингх','Manmohan Singh','ИНК'],['2014-05-26','Нарендра Моди','Narendra Modi','БДП']],
+'076':[['1990-03-15','Фернанду Коллор','Fernando Collor','PRN'],['1992-12-29','Итамар Франку','Itamar Franco','PMDB'],['1995-01-01','Фернанду Энрике Кардозу','Fernando Henrique Cardoso','PSDB'],['2003-01-01','Луис Инасиу Лула да Силва','Luiz Inacio Lula da Silva','PT'],['2011-01-01','Дилма Русеф','Dilma Rousseff','PT'],['2016-08-31','Мишел Темер','Michel Temer','PMDB'],['2019-01-01','Жаир Болсонару','Jair Bolsonaro','PSL'],['2023-01-01','Луис Инасиу Лула да Силва','Luiz Inacio Lula da Silva','PT']]
+};
+const ELECTIONS=[
+{date:'1992-11-03',country:'840',title:'Президентские выборы США',candidates:[['Билл Клинтон',43],['Джордж Буш-ст.',37],['Росс Перо',19]],winner:'Билл Клинтон'},
+{date:'1993-11-07',country:'643',title:'Конституционный референдум России',candidates:[['Конституция Российской Федерации',58],['Против проекта',42]],winner:'Конституция Российской Федерации'},
+{date:'1996-11-05',country:'840',title:'Президентские выборы США',candidates:[['Билл Клинтон',49],['Боб Доул',41],['Росс Перо',8]],winner:'Билл Клинтон'},
+{date:'1997-05-01',country:'826',title:'Парламентские выборы Великобритании',candidates:[['Лейбористская партия',43],['Консервативная партия',31]],winner:'Лейбористская партия'},
+{date:'1998-09-27',country:'276',title:'Парламентские выборы Германии',candidates:[['СДПГ',41],['ХДС/ХСС',35],['Зелёные',7]],winner:'СДПГ'},
+{date:'2000-11-07',country:'840',title:'Президентские выборы США',candidates:[['Джордж Буш-мл.',48],['Аль Гор',48],['Ральф Нейдер',3]],winner:'Джордж Буш-мл.'},
+{date:'2002-10-27',country:'032',title:'Президентские выборы Аргентины',candidates:[['Нестор Киршнер',22],['Карлос Менем',24],['Рикардо Лопес Мурфи',16]],winner:'Нестор Киршнер'},
+{date:'2004-11-02',country:'840',title:'Президентские выборы США',candidates:[['Джордж Буш-мл.',51],['Джон Керри',48]],winner:'Джордж Буш-мл.'},
+{date:'2005-04-24',country:'276',title:'Досрочные парламентские выборы Германии',candidates:[['ХДС/ХСС',35],['СДПГ',34],['СвДП',10]],winner:'ХДС/ХСС'},
+{date:'2008-11-04',country:'840',title:'Президентские выборы США',candidates:[['Барак Обама',53],['Джон Маккейн',46]],winner:'Барак Обама'},
+{date:'2012-11-06',country:'840',title:'Президентские выборы США',candidates:[['Барак Обама',51],['Митт Ромни',47]],winner:'Барак Обама'},
+{date:'2015-05-07',country:'826',title:'Парламентские выборы Великобритании',candidates:[['Консервативная партия',37],['Лейбористская партия',30]],winner:'Консервативная партия'},
+{date:'2016-11-08',country:'840',title:'Президентские выборы США',candidates:[['Дональд Трамп',46],['Хиллари Клинтон',48]],winner:'Дональд Трамп'},
+{date:'2017-05-07',country:'250',title:'Президентские выборы Франции',candidates:[['Эмманюэль Макрон',66],['Марин Ле Пен',34]],winner:'Эмманюэль Макрон'},
+{date:'2019-05-18',country:'036',title:'Парламентские выборы Австралии',candidates:[['Либерально-национальная коалиция',51],['Лейбористская партия',49]],winner:'Либерально-национальная коалиция'},
+{date:'2020-11-03',country:'840',title:'Президентские выборы США',candidates:[['Джо Байден',51],['Дональд Трамп',47]],winner:'Джо Байден'},
+{date:'2022-09-25',country:'380',title:'Парламентские выборы Италии',candidates:[['Братья Италии и союзники',44],['Левоцентристская коалиция',26]],winner:'Братья Италии и союзники'},
+{date:'2024-11-05',country:'840',title:'Президентские выборы США',candidates:[['Дональд Трамп',49],['Камала Харрис',48]],winner:'Дональд Трамп'}
+];
+const HISTORICAL_CONFLICTS=[
+{start:'1991-12-26',end:'1995-11-21',a:'682',b:'368',title:'Последствия Персидского залива',kind:'Военный кризис'},
+{start:'1992-04-07',end:'1995-12-14',a:'710',b:'688',title:'Югославские войны и боснийский кризис',kind:'Региональная война'},
+{start:'1994-04-07',end:'1994-07-18',a:'646',b:'180',title:'Геноцид в Руанде',kind:'Территориальный кризис'},
+{start:'1994-12-11',end:'1996-08-31',a:'643',b:'268',title:'Первая чеченская война',kind:'Гражданская война'},
+{start:'1998-05-11',end:'2003-07-27',a:'356',b:'586',title:'Индо-пакистанский конфликт в Кашмире',kind:'Пограничный конфликт'},
+{start:'1999-03-24',end:'1999-06-10',a:'826',b:'688',title:'НАТО против Югославии',kind:'Авиационная операция'},
+{start:'2001-10-07',end:'2021-08-30',a:'840',b:'004',title:'Война в Афганистане',kind:'Международная война'},
+{start:'2003-03-20',end:'2011-12-18',a:'840',b:'368',title:'Иракская война',kind:'Международная война'},
+{start:'2006-07-12',end:'2006-08-14',a:'376',b:'422',title:'Война Израиля с Хезболлой',kind:'Приграничная война'},
+{start:'2008-08-07',end:'2008-08-12',a:'268',b:'643',title:'Война в Южной Осетии',kind:'Региональная война'},
+{start:'2011-02-15',end:'2011-10-20',a:'818',b:'434',title:'Гражданская война в Ливии',kind:'Гражданская война'},
+{start:'2011-03-15',end:'2024-12-31',a:'760',b:'364',title:'Гражданская война в Сирии',kind:'Гражданская война'},
+{start:'2014-02-20',end:'2024-12-31',a:'804',b:'643',title:'Российско-украинская война',kind:'Международная война'},
+{start:'2014-03-31',end:'2022-12-31',a:'682',b:'887',title:'Гражданская война в Йемене',kind:'Региональная война'},
+{start:'2020-09-27',end:'2020-11-10',a:'031',b:'051',title:'Вторая карабахская война',kind:'Региональная война'}
+];
+const TERRORIST_ATTACKS=[
+{date:'1995-03-20',country:'392',title:'Теракт в метро Токио',text:'Зариновая атака в токийском метро организации Аум Синрикё.'},
+{date:'1995-04-19',country:'840',title:'Теракт в Оклахоме-Сити',text:'Взрыв у здания федерального суда унес жизни 168 человек.'},
+{date:'1998-08-07',country:'404',title:'Теракты в Кении',text:'Взрыв у посольства США в Найроби.'},
+{date:'2001-09-11',country:'840',title:'Теракт 11 сентября',text:'Атаки на Всемирный торговый центр и Пентагон.'},
+{date:'2004-03-11',country:'724',title:'Теракты в Мадриде',text:'Координированные взрывы в пригородных поездах Мадрида.'},
+{date:'2004-09-01',country:'643',title:'Теракт в Беслане',text:'Захват школы в Беслане завершился гибелью заложников.'},
+{date:'2005-07-07',country:'826',title:'Теракты в Лондоне',text:'Серия взрывов в лондонском метро и автобусе.'},
+{date:'2013-04-15',country:'840',title:'Теракт на Бостонском марафоне',text:'Два взрыва на финише Бостонского марафона.'},
+{date:'2015-11-13',country:'250',title:'Теракты в Париже',text:'Серия атак в Париже унесла жизни 130 человек.'},
+{date:'2016-03-22',country:'056',title:'Теракты в Брюсселе',text:'Взрывы в аэропорту и метро Брюсселя.'},
+{date:'2017-05-22',country:'826',title:'Теракт в Манчестере',text:'Взрыв после концерта в Манчестер-Арене.'},
+{date:'2022-05-24',country:'840',title:'Стрелба в школе Техаса',text:'Массовое убийство в школе Ювалде вызвала общенациональный резонанс.'}
+];
 const COUNTRY_RU={
 '004':'Афганистан','008':'Албания','010':'Антарктида','012':'Алжир','024':'Ангола','031':'Азербайджан',
 '032':'Аргентина','036':'Австралия','040':'Австрия','050':'Бангладеш','056':'Бельгия','064':'Бутан',
@@ -335,7 +414,7 @@ function initCountries(){
   C=C0.map(a=>{
     const o={id:a[0],name:a[1],flag:a[2],lon:a[3],lat:a[4],color:a[5],gdp:a[6],pop:a[7],money:a[8],debt:a[9],res:{},
       arm:{inf:a[11][0],mech:a[11][1],tank:a[11][2],air:a[11][3],sam:a[11][4]},
-      owner:a[0],major:true,lx:500,ly:250,leader:LEADERS[a[0]]||''};
+      owner:a[0],major:true,lx:500,ly:250,leader:leaderForDate(a[0],new Date(1992,0,1))};
     R.forEach((r,i)=>o.res[r]=a[10][i]);
     o.tradeStock={};
     R.forEach(r=>o.tradeStock[r]=Math.max(0,Math.floor((o.res[r]||0)-o.pop*.03)));
@@ -352,6 +431,48 @@ function flagImg(code,color){
 }
 function dateStr(){return String(G.date.getDate()).padStart(2,'0')+'.'+String(G.date.getMonth()+1).padStart(2,'0')+'.'+G.date.getFullYear()}
 function dateKey(){return G.date.getFullYear()+'-'+(G.date.getMonth()+1)+'-'+G.date.getDate()}
+let portraitCache={};
+function leaderForDate(countryId,date){
+  const timeline=LEADER_TIMELINES[countryId];
+  if(!timeline||!timeline.length)return LEADERS[countryId]||'Руководство страны';
+  const key=date instanceof Date?date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0'):String(date);
+  let selected=timeline[0];
+  for(const item of timeline){
+    if(item[0]<=key)selected=item;
+  }
+  return selected[1]+' — '+selected[3];
+}
+function leaderTimelineEntry(countryId,date){
+  const timeline=LEADER_TIMELINES[countryId];
+  if(!timeline||!timeline.length){
+    return {name:(LEADERS[countryId]||'Руководство страны').split(' — ')[0],english:'',party:''};
+  }
+  const key=date instanceof Date?date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0'):String(date);
+  let selected=timeline[0];
+  for(const item of timeline){
+    if(item[0]<=key)selected=item;
+  }
+  return {name:selected[1],english:selected[2],party:selected[3],since:selected[0]};
+}
+function leaderPortraitUrl(leader){
+  if(!leader||!leader.english)return '';
+  return 'https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(leader.english);
+}
+function loadLeaderPortrait(countryId,imageId){
+  const leader=leaderTimelineEntry(countryId,G.started?G.date:new Date(1992,0,1));
+  if(portraitCache[leader.english]){
+    $(imageId).src=portraitCache[leader.english];
+    return;
+  }
+  if(!leader.english)return;
+  fetch(leaderPortraitUrl(leader)).then(r=>r.ok?r.json():null).then(data=>{
+    const src=data&&data.thumbnail&&data.thumbnail.source;
+    if(src&&$(imageId)){
+      portraitCache[leader.english]=src;
+      $(imageId).src=src;
+    }
+  }).catch(()=>{});
+}
 function addLog(t){
   const el=$('log');
   el.innerHTML='<div class="row"><span>'+dateStr()+'</span><b>'+esc(t)+'</b></div>'+el.innerHTML;
@@ -378,15 +499,54 @@ function initialBuildings(c){
 function hasSave(){try{return !!localStorage.getItem(KEY)}catch(e){return false}}
 function renderMenu(){
   $('countryList').innerHTML=C0.map(a=>
-    '<button class="cbtn" onclick="startGame(\''+a[0]+'\')">'+
+    '<button class="cbtn" onclick="openEventTablet(\''+a[0]+'\')">'+
     '<div class="top">'+flagImg(a[2],a[5])+'<b>'+esc(a[1])+'</b></div>'+
     '<small>'+esc(LEADERS[a[0]]||'Руководство страны')+'</small>'+
     '<small>ВВП $'+fmt(a[6])+' млрд • '+fmt1(a[7])+' млн</small></button>'
   ).join('');
   $('continueBtn').classList.toggle('hidden',!hasSave());
 }
+function closeEventTablet(){
+  $('eventTablet').classList.add('hidden');
+}
+function openEventTablet(countryId){
+  const country=byId(countryId)||C.find(c=>c.id===countryId);
+  if(!country)return;
+  const leader=leaderTimelineEntry(countryId,new Date(1992,0,1));
+  const elections=ELECTIONS.filter(e=>e.country===countryId).slice(0,12);
+  const conflicts=HISTORICAL_CONFLICTS.filter(c=>c.a===countryId||c.b===countryId).slice(0,12);
+  const attacks=TERRORIST_ATTACKS.filter(e=>e.country===countryId).slice(0,12);
+  $('tabletTitle').textContent='Исторический планшет — '+country.name;
+  let html='<div class="portraitRow">'+
+    '<img id="leaderPortrait" class="leaderPortrait" alt="Портрет лидера" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">'+
+    '<div><b>'+esc(leader.name)+'</b><br><small>'+esc(leader.party||'руководство государства')+'</small><br><small>На 01.01.1992</small></div></div>';
+  if(elections.length){
+    html+='<h4>🗳 Выборы и референдумы</h4>';
+    elections.forEach(e=>{
+      const vote=e.candidates.map(c=>esc(c[0])+' — '+c[1]+'%').join('<br>');
+      html+='<div class="eventItem election"><b>'+esc(e.date)+' · '+esc(e.title)+'</b><br><small>'+vote+'<br><b>Итог: '+esc(e.winner)+'</b></small></div>';
+    });
+  }
+  if(conflicts.length){
+    html+='<h4>⚔️ Войны и военные кризисы</h4>';
+    conflicts.forEach(c=>html+='<div class="eventItem war"><b>'+esc(c.start)+' — '+esc(c.end)+'</b><br><small>'+esc(c.title)+' · '+esc(c.kind)+'</small></div>');
+  }
+  if(attacks.length){
+    html+='<h4>🚨 Террористические атаки</h4>';
+    attacks.forEach(e=>html+='<div class="eventItem attack"><b>'+esc(e.date)+' · '+esc(e.title)+'</b><br><small>'+esc(e.text)+'</small></div>');
+  }
+  if(!elections.length&&!conflicts.length&&!attacks.length){
+    html+='<div class="eventItem"><small>Для этой страны в базе пока нет важных событий.</small></div>';
+  }
+  html+='<div style="margin-top:12px"><button class="btnGreen" onclick="startGame(\''+countryId+'\')">▶ Начать игру за '+esc(country.name)+'</button>'+
+    '<button class="btn2" onclick="closeEventTablet()">Назад</button></div>';
+  $('tabletContent').innerHTML=html;
+  $('eventTablet').classList.remove('hidden');
+  loadLeaderPortrait(countryId,'leaderPortrait');
+}
 function startGame(id){
   if(hasSave()&&!confirm('Новая партия заменит автосохранение. Продолжить?'))return;
+  closeEventTablet();
   initCountries();
   if(mapReady){addMinors();labels()}
   const c=byId(id);
@@ -629,8 +789,74 @@ const HIST=[
   ['Ограниченная поддержка: ВВП −2%',()=>{me().gdp*=.98;P.stability=clamp(P.stability-8,5,100)}]
 ]}
 ];
+function processHistoricalTimeline(){
+  const key=dateKey();
+  for(const election of ELECTIONS){
+    if(election.date!==key)continue;
+    const flagKey='election-'+key+'-'+election.country;
+    if(G.fired[flagKey])continue;
+    G.fired[flagKey]=true;
+    if(P&&P.id===election.country){
+      openModal('🗳 '+election.title,election.candidates.map(c=>c[0]+' — '+c[1]+'%').join('\n')+'\nПобедитель: '+election.winner,[['Принять итоги',()=>{
+        const country=me();
+        country.leader=election.winner+' — '+election.title;
+        P.stability=clamp(P.stability+(election.candidates[0][1]>=45?3:-4),5,100);
+        addLog('🗳 Выборы: '+election.winner);
+      }]]);
+    }
+  }
+  for(const attack of TERRORIST_ATTACKS){
+    if(attack.date!==key)continue;
+    const flagKey='attack-'+key+'-'+attack.country;
+    if(G.fired[flagKey])continue;
+    G.fired[flagKey]=true;
+    if(P&&P.id===attack.country){
+      openModal('🚨 '+attack.title,attack.text,[['Объявить траур',()=>{
+        P.stability=clamp(P.stability-8,5,100);
+        P.money=Math.max(0,P.money-20);
+        addLog('🚨 '+attack.title);
+      }]]);
+    }
+  }
+  for(const conflict of HISTORICAL_CONFLICTS){
+    if(conflict.start===key||conflict.end===key){
+      const type=conflict.start===key?'start':'end';
+      const flagKey='conflict-'+type+'-'+key+'-'+conflict.a+'-'+conflict.b;
+      if(G.fired[flagKey])continue;
+      G.fired[flagKey]=true;
+      if(type==='start'){
+        const inConflict=P&&(P.id===conflict.a||P.id===conflict.b);
+        if(inConflict){
+          const enemyId=P.id===conflict.a?conflict.b:conflict.a;
+          const enemy=byId(enemyId);
+          if(enemy&&!atWar(enemyId)){
+            G.wars.push({enemy:enemyId,progress:0,stance:'def',pending:false});
+            rel[enemyId]=-70;
+            P.trades=P.trades.filter(id=>id!==enemyId);
+          }
+          openModal('⚔️ '+conflict.title,conflict.kind+' начинается '+dateStr()+'.',[['Перейти к обороне',()=>{
+            P.stability=clamp(P.stability-4,5,100);
+            addLog('⚔️ Началась война: '+conflict.title);
+          }]]);
+        }
+      }else if(P&&(P.id===conflict.a||P.id===conflict.b)){
+        const enemyId=P.id===conflict.a?conflict.b:conflict.a;
+        G.wars=G.wars.filter(w=>w.enemy!==enemyId);
+        P.truces[enemyId]=G.day+365;
+        rel[enemyId]=Math.max(-20,(rel[enemyId]||0)+25);
+        openModal('🕊 Перемирие',conflict.title+' официально завершается перемирием.',[['Принять перемирие',()=>addLog('🕊 Перемирие: '+conflict.title)]]);
+      }
+    }
+  }
+  C.forEach(country=>{
+    if(LEADER_TIMELINES[country.id]){
+      country.leader=leaderForDate(country.id,G.date);
+    }
+  });
+}
 function checkHistory(){
   if(G.inEvent)return;
+  processHistoricalTimeline();
   const key=dateKey();
   const e=HIST.find(h=>h.d===key&&!G.fired[key]&&(!h.c||h.c===P.id));
   if(!e)return;
@@ -982,6 +1208,9 @@ function applySave(s){
   G.wars.forEach(w=>w.pending=false);
   G.prices=Object.assign({...DEF_PRICE},s.G.prices||{});
   G.fired=G.fired||{};
+  C.forEach(country=>{
+    if(LEADER_TIMELINES[country.id])country.leader=leaderForDate(country.id,G.date);
+  });
   if(mapReady){addMinors();labels()}
   saveOpen=false;acc=0;
   showGame();
