@@ -520,9 +520,6 @@ function closeEventTablet(){
   if(P&&G.started&&G.inEvent){G.inEvent=false;G.speed=G.prevSpeed||1;updateSpeed()}
   render();
 }
-function openEventTablet(countryId){
-  openNewsTablet('СПРАВКА',countryId,'Исторический справочник','Выберите страну на главном экране для начала игры.');
-}
 function openNewsTablet(kicker,countryId,headline,text){
   if(P&&G.started&&!G.inEvent){
     G.prevSpeed=G.speed||1;
