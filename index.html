@@ -206,6 +206,44 @@ const LEADERS={
 '795':'Сапармурат Ниязов — Президент Туркменистана','440':'Витаутас Ландсбергис — Председатель Литвы',
 '428':'Анатолийс Горбуновс — Председатель Латвии','233':'Арнольд Рюйтель — Председатель Эстонии'
 };
+const COUNTRY_RU={
+'004':'Афганистан','008':'Албания','010':'Антарктида','012':'Алжир','024':'Ангола','031':'Азербайджан',
+'032':'Аргентина','036':'Австралия','040':'Австрия','050':'Бангладеш','056':'Бельгия','064':'Бутан',
+'068':'Боливия','076':'Бразилия','100':'Болгария','104':'Мьянма','112':'Беларусь','116':'Камбоджа',
+'120':'Камерун','124':'Канада','140':'ЦАР','144':'Шри-Ланка','148':'Чад','152':'Чили','156':'Китай',
+'158':'Тайвань','170':'Колумбия','180':'ДР Конго','188':'Коста-Рика','191':'Хорватия','192':'Куба',
+'196':'Кипр','203':'Чехия','204':'Бенин','208':'Дания','214':'Доминиканская Республика','218':'Эквадор',
+'226':'Экваториальная Гвинея','231':'Эфиопия','232':'Эритрея','233':'Эстония','234':'Фарерские острова',
+'238':'Фолклендские острова','246':'Финляндия','250':'Франция','258':'Французская Полинезия','260':'Территория Франции',
+'266':'Габон','268':'Грузия','270':'Гамбия','276':'Германия','288':'Гана','300':'Греция','304':'Гренландия',
+'320':'Гватемала','324':'Гвинея','328':'Гайана','332':'Гаити','340':'Гондурас','348':'Венгрия',
+'352':'Исландия','356':'Индия','360':'Индонезия','364':'Иран','368':'Ирак','372':'Ирландия','376':'Израиль',
+'380':'Италия','388':'Ямайка','392':'Япония','398':'Казахстан','400':'Иордания','404':'Кения','408':'КНДР',
+'410':'Южная Корея','414':'Кувейт','417':'Киргизия','418':'Лаос','428':'Латвия','430':'Либерия','434':'Ливия',
+'440':'Литва','442':'Люксембург','450':'Мадагаскар','454':'Малави','458':'Малайзия','466':'Мали','478':'Мавритания',
+'484':'Мексика','496':'Монголия','498':'Молдова','499':'Черногория','504':'Марокко','508':'Мозамбик','516':'Намибия',
+'524':'Непал','528':'Нидерланды','540':'Новая Каледония','554':'Новая Зеландия','558':'Никарагуа','562':'Нигер',
+'566':'Нигерия','578':'Норвегия','583':'Микронезия','584':'Маршалловы Острова','586':'Пакистан','591':'Панама',
+'598':'Папуа — Новая Гвинея','600':'Парагвай','604':'Перу','608':'Филиппины','616':'Польша','620':'Португалия',
+'630':'Пуэрто-Рико','634':'Катар','642':'Румыния','643':'Россия','646':'Руанда','682':'Саудовская Аравия',
+'686':'Сенегал','688':'Сербия','694':'Сьерра-Леоне','703':'Словакия','705':'Словения','706':'Сомали',
+'710':'ЮАР','728':'Южный Судан','724':'Испания','729':'Судан','740':'Суринам','748':'Эсватини','752':'Швеция',
+'756':'Швейцария','760':'Сирия','762':'Таджикистан','764':'Таиланд','768':'Того','780':'Тринидад и Тобаго',
+'788':'Тунис','792':'Турция','795':'Туркменистан','800':'Уганда','804':'Украина','784':'ОАЭ','826':'Великобритания',
+'840':'США','858':'Уругвай','860':'Узбекистан','862':'Венесуэла','704':'Вьетнам','887':'Йемен','894':'Замбия','716':'Зимбабве',
+'818':'Египет','422':'Ливан','426':'Лесото','716':'Зимбабве','178':'Конго','384':'Кот-д’Ивуар','724':'Испания'
+};
+function countryName(id, fallback){
+  const normalized=String(id).padStart(3,'0');
+  return COUNTRY_RU[normalized]||fallback||('Страна '+normalized);
+}
+function normalizeCountryNames(){
+  C.forEach(c=>{
+    c.name=countryName(c.id,c.name);
+  });
+  CM={};
+  C.forEach(c=>CM[c.id]=c);
+}
 const C0=[
 ['643','Россия','ru',94,62,'#3f8f5c',460,148,65,104,[96,60,60,25,30,15,18,88,56],[28,15,13,12,9]],
 ['840','США','us',-99,39,'#2563eb',6520,256,440,4000,[80,88,65,18,40,35,100,165,128],[35,20,16,23,12]],
@@ -886,6 +924,7 @@ function saveGame(silent){
 function applySave(s){
   if(!s||s.v!==3||!s.P||!Array.isArray(s.C)||!s.G||!Array.isArray(s.G.date))throw Error('неверный формат сохранения');
   C=s.C;CM={};C.forEach(c=>CM[c.id]=c);
+  normalizeCountryNames();
   P=s.P;rel=s.rel||{};
   P.b=P.b||{};Object.keys(B).forEach(k=>{if(!Number.isFinite(P.b[k]))P.b[k]=0});
   P.stock=P.stock||{};R.forEach(r=>{if(!Number.isFinite(P.stock[r]))P.stock[r]=SC[r]/2});
@@ -957,7 +996,7 @@ function addMinors(){
     const s=parseInt(id,10)||1;
     const vals=[1+s%7,2+s%6,1+s%10,1+s%6,1+s%6,2+s%8,2+s%4,5+s%8,6+s%12];
     const cen=centroids[id]||[500,250];
-    const c={id,name:f.name,flag:'',leader:'',color:'hsl('+(s*53%360)+',25%,34%)',gdp:5+s%28,pop:2+s%16,
+    const c={id,name:countryName(id,f.name),flag:'',leader:'',color:'hsl('+(s*53%360)+',25%,34%)',gdp:5+s%28,pop:2+s%16,
       money:8,debt:4,res:{},arm:{inf:3+s%6,mech:1+s%2,tank:s%2,air:s%2,sam:1},
       owner:id,major:false,lx:cen[0],ly:cen[1]};
     R.forEach((r,i)=>c.res[r]=vals[i]);
@@ -986,7 +1025,7 @@ function loadMap(){
       feats.forEach(f=>{
         const id=String(f.id).padStart(3,'0');
         f.gid=id;
-        f.name=(f.properties&&f.properties.name)||('Страна '+id);
+        f.name=countryName(id,(f.properties&&f.properties.name)||('Страна '+id));
         paths[id]=new Path2D(gen(f)||'');
         bounds[id]=gen.bounds(f);
         centroids[id]=gen.centroid(f);
@@ -1112,19 +1151,20 @@ function countryFill(c,warSet){
   }
   return c.color;
 }
-// ===== Подписи стран: Cinzel, тень вместо прямоугольника =====
+// ===== Подписи стран: крупный жирный шрифт с очертанием, как на карте HOI4 =====
 function drawLabels(iz){
-  const fs=clamp(9+cam.z*1.3,9,18);
+  const fs=clamp(10+cam.z*1.35,10,19);
   const list=C.filter(c=>c.owner===c.id&&(c.major||cam.z>=2.8));
   const score=c=>(c.id===G.selected?3e9:0)+(P&&c.id===P.id?2e9:0)+c.gdp;
   list.sort((a,b)=>score(b)-score(a));
   const placed=[];
-  ctx.font='700 '+(fs*iz)+'px Cinzel, Georgia, serif';
   ctx.textAlign='center';ctx.textBaseline='middle';
   for(const c of list){
     const sx=c.lx*cam.z+cam.x,sy=c.ly*cam.z+cam.y;
     if(sx<-40||sx>cw+40||sy<-20||sy>ch+20)continue;
-    const tw=ctx.measureText(c.name).width;
+    const label=c.name.toLocaleUpperCase('ru-RU');
+    ctx.font='900 '+(fs*iz)+'px Georgia, "Times New Roman", serif';
+    const tw=ctx.measureText(label).width;
     const w=tw+10*iz,h=fs*iz*2;
     const bx=sx-(w*cam.z)/2,by=sy-(h*cam.z)/2,bw=w*cam.z,bh=h*cam.z;
     let clash=false;
@@ -1135,18 +1175,12 @@ function drawLabels(iz){
     placed.push({x:bx,y:by,w:bw,h:bh});
     const isMine=P&&c.id===P.id;
     const isSel=G.selected===c.id;
-    // Мягкая тень вместо прямоугольника
-    ctx.shadowColor=isMine?'rgba(251,191,36,.7)':(isSel?'rgba(255,255,255,.6)':'rgba(0,0,0,.85)');
-    ctx.shadowBlur=6*iz;
-    ctx.shadowOffsetX=0;ctx.shadowOffsetY=1*iz;
-    // Цвет текста
-    if(isMine)ctx.fillStyle='#fbbf24';
-    else if(isSel)ctx.fillStyle='#ffffff';
-    else ctx.fillStyle='rgba(255,255,255,.88)';
-    ctx.fillText(c.name,c.lx,c.ly);
-    // Сброс тени
-    ctx.shadowColor='transparent';
-    ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
+    ctx.lineJoin='round';
+    ctx.lineWidth=Math.max(1.4,1.8*iz);
+    ctx.strokeStyle='rgba(8,12,18,.96)';
+    ctx.strokeText(label,c.lx,c.ly);
+    ctx.fillStyle=isMine?'#ffd86b':(isSel?'#fff8dc':'#f2eee2');
+    ctx.fillText(label,c.lx,c.ly);
   }
 }
 function drawMap(now,dt){
