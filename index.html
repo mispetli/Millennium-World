@@ -1022,6 +1022,7 @@ function unitIcon(t,size){
 }
 function render(){
   if(!P||!G.started)return;
+  mapNeedsRender=true;
   updateHUD();
   const c=me(),bud=budget();
   if(active==='map'){
@@ -1273,7 +1274,8 @@ function returnToMenuWithoutSaving(){
 // ===== Карта =====
 const canvas=$('map'),ctx=canvas.getContext('2d');
 let mapReady=false,proj=null,feats=[],paths={},bounds={},centroids={},gridPath=null;
-let bathymetry=[],marineLabels=[],elevationPoints=[];
+let marineLabels=[],elevationPoints=[];
+let oceanTexture=null,mapNeedsRender=true,lastMapRender=0;
 let cw=360,ch=340,dpr=1,cam={x:0,y:0,z:1,tx:0,ty:0,tz:1};
 const LW=1000,LH=500;
 function addMinors(){
@@ -1305,28 +1307,6 @@ function labels(){
 }
 function loadPhysicalMap(gen){
   const base='https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/';
-  const bathyLayers=[
-    ['A_10000',10000,'#08202f'],['B_9000',9000,'#092638'],['C_8000',8000,'#0a2b40'],
-    ['D_7000',7000,'#0b3148'],['E_6000',6000,'#0c3750'],['F_5000',5000,'#0d3e58'],
-    ['G_4000',4000,'#0e4560'],['H_3000',3000,'#104d69'],['I_2000',2000,'#145773'],
-    ['J_1000',1000,'#1a647f'],['K_200',200,'#246f88'],['L_0',0,'#2f7f96']
-  ];
-  Promise.all(bathyLayers.map(async ([letter,depth,color])=>{
-    try{
-      const r=await fetch(base+'ne_10m_bathymetry_'+letter+'.geojson');
-      if(!r.ok)return null;
-      const data=await r.json();
-      return {
-        depth,color,
-        paths:data.features.map(feature=>new Path2D(gen(feature)||'')).filter(p=>p)
-      };
-    }catch(error){
-      console.warn('Bathymetry layer unavailable:',depth,error);
-      return null;
-    }
-  })).then(layers=>{
-    bathymetry=layers.filter(Boolean).sort((a,b)=>b.depth-a.depth);
-  });
   Promise.all([
     fetch(base+'ne_50m_geography_marine_polys.geojson').then(r=>r.ok?r.json():null).catch(()=>null),
     fetch(base+'ne_50m_geography_regions_elevation_points.geojson').then(r=>r.ok?r.json():null).catch(()=>null)
@@ -1349,6 +1329,38 @@ function loadPhysicalMap(gen){
     }
   });
 }
+function buildOceanTexture(){
+  oceanTexture=document.createElement('canvas');
+  oceanTexture.width=LW;
+  oceanTexture.height=LH;
+  const g=oceanTexture.getContext('2d');
+  const ocean=g.createLinearGradient(0,0,0,LH);
+  ocean.addColorStop(0,'#12394d');
+  ocean.addColorStop(.48,'#0b2d42');
+  ocean.addColorStop(1,'#071a29');
+  g.fillStyle=ocean;
+  g.fillRect(0,0,LW,LH);
+  g.strokeStyle='rgba(124,181,195,.16)';
+  g.lineWidth=.7;
+  g.beginPath();
+  g.ellipse(520,260,520,210,.08,0,Math.PI*2);
+  g.moveTo(0,315);
+  g.bezierCurveTo(240,270,430,330,680,292);
+  g.bezierCurveTo(780,275,900,230,LW,248);
+  g.moveTo(0,410);
+  g.bezierCurveTo(220,380,450,425,660,398);
+  g.bezierCurveTo(800,380,920,350,LW,360);
+  g.moveTo(80,80);
+  g.bezierCurveTo(260,110,420,70,580,92);
+  g.bezierCurveTo(760,112,860,82,LW,96);
+  g.stroke();
+  if(gridPath){
+    g.strokeStyle='rgba(151,184,196,.12)';
+    g.lineWidth=.55;
+    g.stroke(gridPath);
+  }
+  mapNeedsRender=true;
+}
 function loadMap(){
   const loadTopology=url=>fetch(url).then(r=>{
     if(!r.ok)throw Error('HTTP '+r.status);
@@ -1365,6 +1377,7 @@ function loadMap(){
       proj=d3.geoNaturalEarth1().fitExtent([[5,5],[LW-5,LH-5]],{type:'FeatureCollection',features:feats});
       const gen=d3.geoPath(proj);
       gridPath=new Path2D(gen(d3.geoGraticule().step([15,15])()));
+      buildOceanTexture();
       feats.forEach(f=>{
         const id=String(f.id).padStart(3,'0');
         f.gid=id;
@@ -1387,9 +1400,11 @@ function resize(){
   dpr=Math.min(2,window.devicePixelRatio||1);
   canvas.width=Math.round(cw*dpr);
   canvas.height=Math.round(ch*dpr);
+  mapNeedsRender=true;
 }
 window.addEventListener('resize',()=>{resize();clampCam()});
 function resetCam(instant){
+  mapNeedsRender=true;
   cam.tz=Math.min(cw/LW,ch/LH)*.96;
   cam.tx=(cw-LW*cam.tz)/2;
   cam.ty=(ch-LH*cam.tz)/2;
@@ -1403,6 +1418,7 @@ function clampCam(){
   cam.ty=h<ch?(ch-h)/2:clamp(cam.ty,ch-h,0);
 }
 function zoomBy(f,cx,cy){
+  mapNeedsRender=true;
   const px=cx===undefined?cw/2:cx,py=cy===undefined?ch/2:cy;
   const old=cam.tz,nz=clamp(old*f,Math.min(cw/LW,ch/LH)*.85,10),k=nz/old;
   cam.tx=px-(px-cam.tx)*k;
@@ -1411,6 +1427,7 @@ function zoomBy(f,cx,cy){
   clampCam();
 }
 function setMapMode(m){
+  mapNeedsRender=true;
   G.mapMode=m;
   ['pol','gdp','oil','dip'].forEach(k=>$('mm-'+k).classList.toggle('on',k===m));
   dirty=true;
@@ -1435,6 +1452,7 @@ canvas.addEventListener('pointermove',e=>{
     if(downPos&&Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y)>8)dragMoved=true;
     cam.tx+=dx;cam.ty+=dy;cam.x+=dx;cam.y+=dy;
     clampCam();
+    mapNeedsRender=true;
   }else if(pts.size===2){
     const cur=pinchInfo();
     if(lastPinch&&lastPinch.d>10){
@@ -1443,6 +1461,7 @@ canvas.addEventListener('pointermove',e=>{
       cam.tx+=cur.cx-lastPinch.cx;cam.ty+=cur.cy-lastPinch.cy;
       cam.x=cam.tx;cam.y=cam.ty;cam.z=cam.tz;
       clampCam();
+      mapNeedsRender=true;
     }
     lastPinch=cur;
   }
@@ -1529,11 +1548,7 @@ function drawLabels(iz){
 }
 function drawMap(now,dt){
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const ocean=ctx.createLinearGradient(0,0,0,ch);
-  ocean.addColorStop(0,'#12394d');
-  ocean.addColorStop(.48,'#0b2d42');
-  ocean.addColorStop(1,'#071a29');
-  ctx.fillStyle=ocean;
+  ctx.fillStyle='#0b2637';
   ctx.fillRect(0,0,cw,ch);
   if(!mapReady){
     ctx.fillStyle='#dbeafe';ctx.font='14px Arial';ctx.textAlign='center';
@@ -1547,20 +1562,9 @@ function drawMap(now,dt){
   ctx.save();
   ctx.translate(cam.x,cam.y);
   ctx.scale(cam.z,cam.z);
-  const iz=1/cam.z,warSet=new Set(G.wars.map(w=>w.enemy)),pulse=.65+.35*Math.sin(now/250);
-  bathymetry.forEach(layer=>{
-    ctx.fillStyle=layer.color;
-    ctx.strokeStyle='rgba(124,181,195,.10)';
-    ctx.lineWidth=.45*iz;
-    layer.paths.forEach(path=>{
-      ctx.fill(path);
-      ctx.stroke(path);
-    });
-  });
-  if(gridPath){
-    ctx.lineWidth=.55*iz;
-    ctx.strokeStyle='rgba(151,184,196,.12)';
-    ctx.stroke(gridPath);
+  const iz=1/cam.z,warSet=new Set(G.wars.map(w=>w.enemy));
+  if(oceanTexture){
+    ctx.drawImage(oceanTexture,0,0,LW,LH);
   }
   if(cam.z>=.9){
     ctx.textAlign='center';
@@ -1587,7 +1591,7 @@ function drawMap(now,dt){
     ctx.lineWidth=.8*iz;ctx.strokeStyle='rgba(6,13,20,.82)';
     if(o&&P&&o.id===P.id){ctx.lineWidth=1.5*iz;ctx.strokeStyle='#fbbf24'}
     if(o&&o.id===G.selected){ctx.lineWidth=2*iz;ctx.strokeStyle='#fff'}
-    if(o&&warSet.has(o.id)){ctx.lineWidth=2.4*iz;ctx.strokeStyle='rgba(239,68,68,'+pulse+')'}
+    if(o&&warSet.has(o.id)){ctx.lineWidth=2.4*iz;ctx.strokeStyle='#ef4444'}
     ctx.stroke(paths[id]);
   }
   if(cam.z>=1.8&&P){
@@ -1630,6 +1634,7 @@ function drawMap(now,dt){
   }
   drawLabels(iz);
   ctx.restore();
+  mapNeedsRender=false;
 }
 let tradeLog={};
 function sellerFor(res,need){
@@ -1733,7 +1738,15 @@ function loop(t){
       if(G.speed===0||G.inEvent||saveOpen)break;
     }
   }
-  if(P&&G.started&&active==='map'&&!saveOpen&&!G.inEvent)drawMap(t,dt);
+  if(P&&G.started&&active==='map'&&!saveOpen&&!G.inEvent){
+    const cameraMoving=Math.abs(cam.x-cam.tx)>0.08||Math.abs(cam.y-cam.ty)>0.08||Math.abs(cam.z-cam.tz)>0.0008;
+    if(mapNeedsRender||cameraMoving){
+      if(t-lastMapRender>=16){
+        drawMap(t,dt);
+        lastMapRender=t;
+      }
+    }
+  }
   if(dirty&&P&&G.started&&t-uiT>400){render();uiT=t}
 }
 document.addEventListener('visibilitychange',()=>{
