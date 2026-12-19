@@ -56,8 +56,6 @@ input[type=range]{width:100%;accent-color:var(--accent);height:25px}
 .warBar{height:10px;background:#7f1d1d;border-radius:5px;overflow:hidden;margin:5px 0}
 .warBar>div{height:100%;background:var(--green)}
 .leaderBox{display:flex;gap:9px;align-items:center;background:#0f1929;border:1px solid var(--border);border-radius:10px;padding:9px;margin:7px 0}
-.cityRow{padding:6px 0;border-bottom:1px solid rgba(41,56,82,.4)}
-.cityPop{color:var(--amber);font-weight:700}
 </style>
 </head>
 <body>
@@ -102,7 +100,6 @@ input[type=range]{width:100%;accent-color:var(--accent);height:25px}
 </div>
 </div>
 <div id="sel" class="card">Нажми на страну на карте</div>
-<div id="cityInfo" class="card hidden"></div>
 <div class="card"><h3>🏆 Топ держав</h3><div id="rank"></div></div>
 <div class="card"><h3>📜 Новости</h3><div id="log"></div></div>
 </section>
@@ -208,34 +205,6 @@ const LEADERS={
 '031':'Аяз Муталибов — Президент Азербайджана','268':'Эдуард Шеварднадзе — Председатель Грузии',
 '795':'Сапармурат Ниязов — Президент Туркменистана','440':'Витаутас Ландсбергис — Председатель Литвы',
 '428':'Анатолийс Горбуновс — Председатель Латвии','233':'Арнольд Рюйтель — Председатель Эстонии'
-};
-const CITY={
-'643':[['Москва',8.9,'Столица, финансы, IT',37.62,55.75],['Санкт-Петербург',5.0,'Порт, судостроение',30.34,59.94],['Новосибирск',1.4,'Наука, химия',82.93,55.03],['Екатеринбург',1.4,'Металлургия Урала',60.61,56.84]],
-'840':[['Вашингтон',0.5,'Столица, Пентагон',-77.04,38.91],['Нью-Йорк',7.3,'Уолл-стрит, финансы',-74.01,40.71],['Лос-Анджелес',3.5,'Аэрокосмос, медиа',-118.24,34.05],['Хьюстон',1.7,'Нефть, NASA',-95.37,29.76]],
-'156':[['Пекин',11.5,'Столица, политика',116.40,39.90],['Шанхай',13.5,'Финансы, порт',121.47,31.23],['Гуанчжоу',6.8,'Экспортные заводы',113.26,23.13],['Шэньчжэнь',10.7,'IT, электроника',114.06,22.54]],
-'392':[['Токио',13.5,'Финансы, электроника',139.69,35.69],['Осака',8.8,'Промышленность',135.50,34.69],['Нагоя',7.5,'Автопром Toyota',136.91,35.18]],
-'276':[['Берлин',3.5,'Столица, культура',13.40,52.52],['Мюнхен',1.5,'BMW, технологии',11.58,48.14],['Гамбург',1.8,'Порт, Airbus',9.99,53.55]],
-'250':[['Париж',2.2,'Столица, финансы',2.35,48.86],['Марсель',0.9,'Порт, нефть',5.37,43.30],['Лион',0.5,'Фармацевтика',4.84,45.76]],
-'826':[['Лондон',7.0,'Финансы, биржа',-0.13,51.51],['Манчестер',2.6,'Промышленность',-2.24,53.48],['Бирмингем',1.1,'Металлургия',-1.90,52.49]],
-'380':[['Рим',2.8,'Столица, туризм',12.50,41.90],['Милан',1.3,'Финансы, мода',9.19,45.46],['Турин',0.9,'Fiat',7.69,45.07]],
-'124':[['Оттава',0.3,'Столица',-75.70,45.42],['Торонто',2.7,'Финансы, порт',-79.38,43.65],['Монреаль',3.0,'Промышленность',-73.57,45.50]],
-'076':[['Бразилиа',2.1,'Столица',-47.93,-15.79],['Сан-Паулу',10.7,'Финансы, биржа',-46.63,-23.55],['Рио-де-Жанейро',5.8,'Порт, нефть',-43.17,-22.91]],
-'356':[['Нью-Дели',12.0,'Столица',77.21,28.61],['Мумбаи',12.5,'Финансы, Болливуд',72.88,19.08],['Бангалор',5.7,'IT-хаб Индии',77.59,12.97]],
-'410':[['Сеул',10.6,'Столица, электроника',126.98,37.57],['Пусан',4.0,'Порт, судостроение',129.04,35.18],['Инчхон',2.5,'Порт, промышленность',126.71,37.46]],
-'804':[['Киев',2.6,'Столица, IT',30.52,50.45],['Харьков',1.6,'Танки, наука',36.23,50.00],['Донецк',1.1,'Уголь, металл',37.80,48.02]],
-'398':[['Алматы',1.2,'Финансы',76.89,43.24],['Астана',0.3,'Столица',71.43,51.17],['Караганда',0.5,'Уголь, металл',73.13,49.80]],
-'682':[['Эр-Рияд',3.0,'Столица, финансы',46.72,24.71],['Джидда',2.8,'Порт',39.17,21.49],['Даммам',0.5,'Нефть',50.10,26.42]],
-'036':[['Сидней',4.8,'Порт, опера',151.21,-33.87],['Мельбурн',3.8,'Финансы, культура',144.96,-37.81],['Канберра',0.4,'Столица',149.13,-35.28]],
-'792':[['Стамбул',13.0,'Порт, бизнес',28.98,41.01],['Анкара',5.0,'Столица, политика',32.85,39.93],['Измир',4.3,'Порт, экспорт',27.14,38.42]],
-'360':[['Джакарта',10.6,'Столица, финансы',106.85,-6.21],['Сурабая',2.9,'Порт, промышленность',112.75,-7.25],['Бандунг',2.5,'IT-хаб',107.61,-6.91]],
-'364':[['Тегеран',8.7,'Столица, нефть',51.39,35.69],['Исфахан',2.0,'Производство',51.68,32.65]],
-'032':[['Буэнос-Айрес',13.6,'Столица, финансы',-58.38,-34.60],['Кордова',1.5,'Университет, пром',-64.19,-31.42]],
-'616':[['Варшава',1.8,'Столица, IT',21.01,52.23],['Краков',0.8,'Туризм, образование',19.94,50.06]],
-'818':[['Каир',20.9,'Столица, финансы',31.24,30.04],['Александрия',5.2,'Порт, туризм',29.92,31.20]],
-'586':[['Карачи',16.1,'Порт, бизнес',67.01,24.86],['Лахор',11.7,'Культура, пром',74.34,31.55]],
-'710':[['Кейптаун',4.7,'Порт, туризм',18.42,-33.93],['Йоханнесбург',5.6,'Финансы, золото',28.05,-26.20]],
-'484':[['Мехико',9.2,'Столица, финансы',-99.13,19.43],['Гвадалахара',5.3,'IT-хаб',-103.35,20.66]],
-'368':[['Багдад',7.5,'Столица, нефть',44.36,33.31],['Басра',1.4,'Порт, нефть',47.78,30.51]]
 };
 const C0=[
 ['643','Россия','ru',94,62,'#3f8f5c',460,148,65,104,[96,60,60,25,30,15,18,88,56],[28,15,13,12,9]],
@@ -386,7 +355,7 @@ function startGame(id){
   const post=['643','804','398'].includes(id);
   P={id,money:c.money,debt:c.debt,stability:post?55:72,pp:60,taxPop:.22,taxCorp:.22,social:.10,edu:.06,police:.05,
     inflation:post?12:3,cycle:post?1:2,stimUntil:0,b:initialBuildings(c),stock:{},
-    tech:{ind:0,it:0,land:0,air:0,focus:'ind'},techProg:{ind:0,it:0,land:0,air:0},
+    tech:{ind:0,it:0,land:0,air:0,focus:'ind'},techProg:{ind:0,it:0,land:0,air:0},techPaused:false,
     queue:[],rqueue:[],trades:[],truces:{},focusDone:[],focusCur:null};
   R.forEach(r=>P.stock[r]=SC[r]/2);
   G={date:new Date(1992,0,1,12),speed:0,prevSpeed:1,selected:id,wars:[],day:0,started:true,inEvent:false,fired:{},mapMode:'pol',prices:{...DEF_PRICE}};
@@ -401,7 +370,6 @@ function showGame(){
   $('game').classList.remove('hidden');
   $('modal').classList.add('hidden');
   $('saveModal').classList.add('hidden');
-  $('cityInfo').classList.add('hidden');
   $('log').innerHTML='';
   syncSliders();
   resize();
@@ -509,12 +477,14 @@ function tickDay(){
       applyFocus(id);
     }
   }
-  const key=P.tech.focus;
-  P.techProg[key]+=.45+P.edu*5.5+P.b.office*.08+P.tech.it*.1;
-  while(P.techProg[key]>=100){
-    P.techProg[key]-=100;
-    P.tech[key]++;
-    addLog('🔬 '+TECH[key]+' ур.'+P.tech[key]);
+  if(!P.techPaused){
+    const key=P.tech.focus;
+    P.techProg[key]+=.45+P.edu*5.5+P.b.office*.08+P.tech.it*.1;
+    while(P.techProg[key]>=100){
+      P.techProg[key]-=100;
+      P.tech[key]++;
+      addLog('🔬 '+TECH[key]+' ур.'+P.tech[key]);
+    }
   }
   for(const w of [...G.wars]){
     if(w.pending)continue;
@@ -688,7 +658,18 @@ function recruit(t){
   P.rqueue.push({type:t,left:d.days});
   render();dirty=true;
 }
-function setTech(k){if(!P||!TECH[k])return;P.tech.focus=k;render()}
+function setTech(k){
+  if(!P||!TECH[k])return;
+  P.tech.focus=k;
+  P.techPaused=false;
+  render();
+}
+function toggleTechPause(){
+  if(!P)return;
+  P.techPaused=!P.techPaused;
+  render();
+  dirty=true;
+}
 function toggleStance(id){
   const w=atWar(id);
   if(!w)return;
@@ -810,8 +791,9 @@ function render(){
       '<p class="muted" style="font-size:12px">Производство / потребление / склад.</p>';
     $('techBtns').innerHTML=Object.keys(TECH).map(k=>{
       const on=P.tech.focus===k,pr=P.techProg[k]||0;
-      return '<button class="'+(on?'btnGreen':'btn2')+'" onclick="setTech(\''+k+'\')">'+TECH[k]+' · ур. '+P.tech[k]+(on?'<br>'+Math.floor(pr)+'%':'')+'</button>'+
-        (on?'<div class="prog"><div style="width:'+clamp(pr,0,100)+'%"></div></div>':'');
+      return '<button class="'+(on?'btnGreen':'btn2')+'" onclick="setTech(\''+k+'\')">'+TECH[k]+' · ур. '+P.tech[k]+(on?'<br>'+Math.floor(pr)+'%'+(P.techPaused?' · пауза':''):'')+'</button>'+
+        (on?'<div class="prog"><div style="width:'+clamp(pr,0,100)+'%"></div></div>'+
+          '<button class="btnAmb" onclick="toggleTechPause()">'+(P.techPaused?'▶ Продолжить исследование':'⏸ Поставить на паузу')+'</button>':'');
     }).join('');
   }
   if(active==='build'){
@@ -854,21 +836,6 @@ function render(){
     $('focusInfo').innerHTML=text;
   }
   dirty=false;
-}
-function showCityInfo(c,city){
-  const name=city[0],pop=city[1],desc=city[2],lon=city[3],lat=city[4];
-  const cPop=c.pop*1000;
-  const share=(pop/cPop*100).toFixed(1);
-  $('cityInfo').innerHTML=
-    '<h3>🏙 '+esc(name)+'</h3>'+
-    row('Страна',flagImg(c.flag,c.color)+' '+esc(c.name))+
-    row('Население',fmt1(pop)+' млн ('+share+'% страны)')+
-    row('Описание',esc(desc))+
-    row('Координаты',lat.toFixed(1)+'° '+(lat>=0?'с.ш.':'ю.ш.')+', '+lon.toFixed(1)+'° '+(lon>=0?'в.д.':'з.д.'))+
-    row('Мощь страны',fmt(power(c)))+
-    '<button class="btn2" onclick="$(\'cityInfo\').classList.add(\'hidden\')">✕ Закрыть</button>';
-  $('cityInfo').classList.remove('hidden');
-  $('cityInfo').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function showResInfo(key){
   let title,text;
@@ -924,6 +891,7 @@ function applySave(s){
   P.stock=P.stock||{};R.forEach(r=>{if(!Number.isFinite(P.stock[r]))P.stock[r]=SC[r]/2});
   P.tech=P.tech||{ind:0,it:0,land:0,air:0,focus:'ind'};
   P.techProg=P.techProg||{ind:0,it:0,land:0,air:0};
+  if(typeof P.techPaused!=='boolean')P.techPaused=false;
   P.queue=P.queue||[];P.rqueue=P.rqueue||[];P.trades=P.trades||[];P.truces=P.truces||{};P.focusDone=P.focusDone||[];
   C.forEach(c=>{c.res=c.res||{};R.forEach(r=>{if(!Number.isFinite(c.res[r]))c.res[r]=0})});
   G={...s.G,date:new Date(s.G.date[0],s.G.date[1],s.G.date[2],12),selected:P.id,started:true,speed:0,prevSpeed:1,inEvent:false};
@@ -1109,33 +1077,10 @@ canvas.addEventListener('wheel',e=>{
   const r=canvas.getBoundingClientRect();
   zoomBy(e.deltaY<0?1.18:1/1.18,e.clientX-r.left,e.clientY-r.top);
 },{passive:false});
-function findCityAt(lx,ly){
-  let best=null,bestD=Infinity;
-  C.forEach(c=>{
-    if(c.owner!==c.id)return;
-    const cities=CITY[c.id];
-    if(!cities)return;
-    cities.forEach(city=>{
-      const p=proj([city[3],city[4]]);
-      if(!p)return;
-      const d=Math.hypot(p[0]-lx,p[1]-ly);
-      const threshold=clamp(city[1]*.5+3,3,12);
-      if(d<threshold&&d<bestD){bestD=d;best={c,city}}
-    });
-  });
-  return best;
-}
 function pickCountry(x,y){
   if(!proj)return;
   const r=canvas.getBoundingClientRect();
   const lx=(x-r.left-cam.x)/cam.z,ly=(y-r.top-cam.y)/cam.z;
-  const hitCity=findCityAt(lx,ly);
-  if(hitCity){
-    G.selected=hitCity.c.id;
-    showCityInfo(hitCity.c,hitCity.city);
-    dirty=true;
-    return;
-  }
   const ll=proj.invert([lx,ly]);
   if(!ll)return;
   for(let i=feats.length-1;i>=0;i--){
@@ -1143,7 +1088,6 @@ function pickCountry(x,y){
       const c=CM[feats[i].gid];
       if(c){
         G.selected=c.owner!==c.id?c.owner:c.id;
-        $('cityInfo').classList.add('hidden');
         dirty=true;
         render();
       }
@@ -1243,43 +1187,6 @@ function drawMap(now,dt){
       ctx.textAlign='center';ctx.textBaseline='middle';
       ctx.font=(12*iz)+'px Arial';
       types.forEach((k,i)=>ctx.fillText(UE[k],c.lx+(i-types.length/2)*16*iz,c.ly+24*iz));
-    });
-  }
-  // Города на карте
-  if(cam.z>=1.0){
-    C.forEach(c=>{
-      if(c.owner!==c.id)return;
-      const cities=CITY[c.id];
-      if(!cities)return;
-      const isMine=P&&c.id===P.id;
-      const isSelected=G.selected===c.id;
-      cities.forEach(city=>{
-        const p=proj([city[3],city[4]]);
-        if(!p)return;
-        const name=city[0],pop=city[1];
-        const rad=clamp(Math.sqrt(pop)*1.3+.4,1.2,7);
-        const col=isMine?'#fbbf24':(isSelected?'#fde68a':'#e2e8f0');
-        ctx.beginPath();
-        ctx.arc(p[0]+.6*iz,p[1]+.6*iz,rad*iz,0,Math.PI*2);
-        ctx.fillStyle='rgba(0,0,0,.45)';
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(p[0],p[1],rad*iz,0,Math.PI*2);
-        ctx.fillStyle=col;
-        ctx.fill();
-        ctx.lineWidth=Math.max(.8,1.2*iz);
-        ctx.strokeStyle=isMine?'#f59e0b':'#0f172a';
-        ctx.stroke();
-        if(pop>=3||cam.z>=2.5){
-          ctx.font='700 '+(Math.max(7,8+rad*.5)*iz)+'px Cinzel, Georgia, serif';
-          ctx.textAlign='left';ctx.textBaseline='middle';
-          ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=4*iz;
-          ctx.shadowOffsetX=0;ctx.shadowOffsetY=1*iz;
-          ctx.fillStyle=isMine?'#fef3c7':'rgba(255,255,255,.92)';
-          ctx.fillText(name,p[0]+(rad+2.5)*iz,p[1]);
-          ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
-        }
-      });
     });
   }
   drawLabels(iz);
