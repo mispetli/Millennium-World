@@ -64,6 +64,13 @@ input[type=range]{width:100%;accent-color:var(--accent);height:25px}
 .leaderPortrait{width:82px;height:105px;object-fit:cover;border:2px solid #b79c65;border-radius:8px;background:#263349}
 .eventItem{border-left:3px solid #5b77a7;padding:7px 9px;margin:7px 0;background:rgba(36,52,78,.35);border-radius:0 7px 7px 0}
 .eventItem.war{border-left-color:#e15a50}.eventItem.election{border-left-color:#d6b866}.eventItem.attack{border-left-color:#ef4444}
+.newspaperBox{background:#d8cfb3;color:#17191c;border:1px solid #ece3c5;border-radius:4px;padding:13px 15px 16px;box-shadow:0 16px 70px rgba(0,0,0,.7)}
+.newspaperBox .tabletHeader{border-bottom:2px solid #2b2e31}
+.newspaperName{font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:900;text-transform:uppercase;letter-spacing:1px;text-align:center}
+.newspaperDate{font-size:11px;text-transform:uppercase;letter-spacing:.12em;text-align:center;margin:3px 0 10px}
+.newsHeadline{font-family:Georgia,'Times New Roman',serif;font-size:21px;font-weight:900;line-height:1.12;margin:8px 0}
+.newsKicker{display:inline-block;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;border:1px solid #34383d;padding:3px 6px;margin-right:6px}
+.newsText{font-family:Georgia,'Times New Roman',serif;font-size:14px;line-height:1.5;border-top:1px solid rgba(43,46,49,.3);padding-top:9px}
 </style>
 </head>
 <body>
@@ -158,7 +165,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:25px}
 </div>
 <div id="eventTablet" class="eventTablet hidden" role="dialog" aria-modal="true">
 <div class="tabletBox">
-<div class="tabletHeader"><b id="tabletTitle">Исторический планшет</b><button class="btnRed" onclick="closeEventTablet()">✕</button></div>
+<div class="tabletHeader"><b id="tabletTitle">Мировая газета</b><button class="btnRed" onclick="closeEventTablet()">✕</button></div>
 <div id="tabletContent"></div>
 </div>
 </div>
@@ -499,7 +506,7 @@ function initialBuildings(c){
 function hasSave(){try{return !!localStorage.getItem(KEY)}catch(e){return false}}
 function renderMenu(){
   $('countryList').innerHTML=C0.map(a=>
-    '<button class="cbtn" onclick="openEventTablet(\''+a[0]+'\')">'+
+    '<button class="cbtn" onclick="startGame(\''+a[0]+'\')">'+
     '<div class="top">'+flagImg(a[2],a[5])+'<b>'+esc(a[1])+'</b></div>'+
     '<small>'+esc(LEADERS[a[0]]||'Руководство страны')+'</small>'+
     '<small>ВВП $'+fmt(a[6])+' млрд • '+fmt1(a[7])+' млн</small></button>'
@@ -508,41 +515,37 @@ function renderMenu(){
 }
 function closeEventTablet(){
   $('eventTablet').classList.add('hidden');
+  const box=$('eventTablet').querySelector('.tabletBox');
+  if(box)box.className='tabletBox';
+  if(P&&G.started&&G.inEvent){G.inEvent=false;G.speed=G.prevSpeed||1;updateSpeed()}
+  render();
 }
 function openEventTablet(countryId){
-  const country=byId(countryId)||C.find(c=>c.id===countryId);
-  if(!country)return;
-  const leader=leaderTimelineEntry(countryId,new Date(1992,0,1));
-  const elections=ELECTIONS.filter(e=>e.country===countryId).slice(0,12);
-  const conflicts=HISTORICAL_CONFLICTS.filter(c=>c.a===countryId||c.b===countryId).slice(0,12);
-  const attacks=TERRORIST_ATTACKS.filter(e=>e.country===countryId).slice(0,12);
-  $('tabletTitle').textContent='Исторический планшет — '+country.name;
-  let html='<div class="portraitRow">'+
-    '<img id="leaderPortrait" class="leaderPortrait" alt="Портрет лидера" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">'+
-    '<div><b>'+esc(leader.name)+'</b><br><small>'+esc(leader.party||'руководство государства')+'</small><br><small>На 01.01.1992</small></div></div>';
-  if(elections.length){
-    html+='<h4>🗳 Выборы и референдумы</h4>';
-    elections.forEach(e=>{
-      const vote=e.candidates.map(c=>esc(c[0])+' — '+c[1]+'%').join('<br>');
-      html+='<div class="eventItem election"><b>'+esc(e.date)+' · '+esc(e.title)+'</b><br><small>'+vote+'<br><b>Итог: '+esc(e.winner)+'</b></small></div>';
-    });
+  openNewsTablet('СПРАВКА',countryId,'Исторический справочник','Выберите страну на главном экране для начала игры.');
+}
+function openNewsTablet(kicker,countryId,headline,text){
+  if(P&&G.started&&!G.inEvent){
+    G.prevSpeed=G.speed||1;
+    G.inEvent=true;
+    G.speed=0;
+    updateSpeed();
   }
-  if(conflicts.length){
-    html+='<h4>⚔️ Войны и военные кризисы</h4>';
-    conflicts.forEach(c=>html+='<div class="eventItem war"><b>'+esc(c.start)+' — '+esc(c.end)+'</b><br><small>'+esc(c.title)+' · '+esc(c.kind)+'</small></div>');
-  }
-  if(attacks.length){
-    html+='<h4>🚨 Террористические атаки</h4>';
-    attacks.forEach(e=>html+='<div class="eventItem attack"><b>'+esc(e.date)+' · '+esc(e.title)+'</b><br><small>'+esc(e.text)+'</small></div>');
-  }
-  if(!elections.length&&!conflicts.length&&!attacks.length){
-    html+='<div class="eventItem"><small>Для этой страны в базе пока нет важных событий.</small></div>';
-  }
-  html+='<div style="margin-top:12px"><button class="btnGreen" onclick="startGame(\''+countryId+'\')">▶ Начать игру за '+esc(country.name)+'</button>'+
-    '<button class="btn2" onclick="closeEventTablet()">Назад</button></div>';
+  const country=byId(countryId);
+  const leader=country?leaderTimelineEntry(countryId,G.date):null;
+  $('tabletTitle').textContent='';
+  const box=$('eventTablet').querySelector('.tabletBox');
+  box.className='tabletBox newspaperBox';
+  let html='<div class="tabletHeader"><div style="width:100%"><div class="newspaperName">'+
+    (country?esc(country.name)+' — Мировые новости':'Мировые новости')+'</div>'+
+    '<div class="newspaperDate">'+esc(dateStr())+' · Экстренный выпуск</div></div></div>';
+  html+='<div class="newsKicker">'+esc(kicker)+'</div>';
+  if(country)html+='<span class="newsKicker">'+esc(country.name)+'</span>';
+  html+='<h2 class="newsHeadline">'+esc(headline)+'</h2>';
+  if(leader&&leader.name)html+='<small>'+esc(leader.name)+(leader.party?' · '+esc(leader.party):'')+'</small>';
+  html+='<div class="newsText">'+esc(text).replace(/\n/g,'<br>')+'</div>';
+  html+='<div style="margin-top:12px;text-align:right"><button class="btn2" onclick="closeEventTablet()">Закрыть выпуск</button></div>';
   $('tabletContent').innerHTML=html;
   $('eventTablet').classList.remove('hidden');
-  loadLeaderPortrait(countryId,'leaderPortrait');
 }
 function startGame(id){
   if(hasSave()&&!confirm('Новая партия заменит автосохранение. Продолжить?'))return;
@@ -796,13 +799,13 @@ function processHistoricalTimeline(){
     const flagKey='election-'+key+'-'+election.country;
     if(G.fired[flagKey])continue;
     G.fired[flagKey]=true;
+    const results=election.candidates.map(c=>c[0]+' — '+c[1]+'%').join('\n');
+    openNewsTablet('ВЫБОРЫ',election.country,election.title,results+'\nПобедитель: '+election.winner);
     if(P&&P.id===election.country){
-      openModal('🗳 '+election.title,election.candidates.map(c=>c[0]+' — '+c[1]+'%').join('\n')+'\nПобедитель: '+election.winner,[['Принять итоги',()=>{
-        const country=me();
-        country.leader=election.winner+' — '+election.title;
-        P.stability=clamp(P.stability+(election.candidates[0][1]>=45?3:-4),5,100);
-        addLog('🗳 Выборы: '+election.winner);
-      }]]);
+      const country=me();
+      country.leader=election.winner+' — '+election.title;
+      P.stability=clamp(P.stability+(election.candidates[0][1]>=45?3:-4),5,100);
+      addLog('🗳 Выборы: '+election.winner);
     }
   }
   for(const attack of TERRORIST_ATTACKS){
@@ -810,12 +813,11 @@ function processHistoricalTimeline(){
     const flagKey='attack-'+key+'-'+attack.country;
     if(G.fired[flagKey])continue;
     G.fired[flagKey]=true;
+    openNewsTablet('ТРЕВОГА',attack.country,attack.title,attack.text);
     if(P&&P.id===attack.country){
-      openModal('🚨 '+attack.title,attack.text,[['Объявить траур',()=>{
-        P.stability=clamp(P.stability-8,5,100);
-        P.money=Math.max(0,P.money-20);
-        addLog('🚨 '+attack.title);
-      }]]);
+      P.stability=clamp(P.stability-8,5,100);
+      P.money=Math.max(0,P.money-20);
+      addLog('🚨 '+attack.title);
     }
   }
   for(const conflict of HISTORICAL_CONFLICTS){
@@ -826,6 +828,8 @@ function processHistoricalTimeline(){
       G.fired[flagKey]=true;
       if(type==='start'){
         const inConflict=P&&(P.id===conflict.a||P.id===conflict.b);
+        const countryId=inConflict?(P.id):(conflict.a);
+        openNewsTablet('ВОЙНА',countryId,conflict.title,conflict.kind+' начинается '+dateStr()+'.');
         if(inConflict){
           const enemyId=P.id===conflict.a?conflict.b:conflict.a;
           const enemy=byId(enemyId);
@@ -834,17 +838,18 @@ function processHistoricalTimeline(){
             rel[enemyId]=-70;
             P.trades=P.trades.filter(id=>id!==enemyId);
           }
-          openModal('⚔️ '+conflict.title,conflict.kind+' начинается '+dateStr()+'.',[['Перейти к обороне',()=>{
-            P.stability=clamp(P.stability-4,5,100);
-            addLog('⚔️ Началась война: '+conflict.title);
-          }]]);
+          P.stability=clamp(P.stability-4,5,100);
+          addLog('⚔️ Началась война: '+conflict.title);
         }
-      }else if(P&&(P.id===conflict.a||P.id===conflict.b)){
-        const enemyId=P.id===conflict.a?conflict.b:conflict.a;
-        G.wars=G.wars.filter(w=>w.enemy!==enemyId);
-        P.truces[enemyId]=G.day+365;
-        rel[enemyId]=Math.max(-20,(rel[enemyId]||0)+25);
-        openModal('🕊 Перемирие',conflict.title+' официально завершается перемирием.',[['Принять перемирие',()=>addLog('🕊 Перемирие: '+conflict.title)]]);
+      }else{
+        openNewsTablet('МИР',conflict.a,conflict.title+' официально завершается перемирием.','Дата перемирия: '+dateStr()+'.');
+        if(P&&(P.id===conflict.a||P.id===conflict.b)){
+          const enemyId=P.id===conflict.a?conflict.b:conflict.a;
+          G.wars=G.wars.filter(w=>w.enemy!==enemyId);
+          P.truces[enemyId]=G.day+365;
+          rel[enemyId]=Math.max(-20,(rel[enemyId]||0)+25);
+          addLog('🕊 Перемирие: '+conflict.title);
+        }
       }
     }
   }
