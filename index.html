@@ -596,6 +596,7 @@ function tickMonth(){
     if(Math.random()<.12)x.arm.inf++;
     if(x.major&&Math.random()<.06)x.arm.tank++;
   });
+    importResources();
   saveGame(true);
 }
 
@@ -835,6 +836,10 @@ function render(){
       row('Расходы','-$'+fmt1(bud.soc+bud.edu+bud.pol+bud.mil+bud.debt))+
       row('Баланс за месяц','<span class="'+(bud.net>=0?'pos':'neg')+'">'+(bud.net>=0?'+':'')+'$'+fmt1(bud.net)+'</span>');
     const p=prod(),k=cons();
+      const tl=Object.keys(tradeLog).map(r=>{
+      const t=tradeLog[r];
+      return row(RI[r][0]+' закупка',t.amount>0?'у '+esc(t.from)+': '+fmt1(t.amount)+' за $'+fmt1(t.cost):esc(t.from));
+    }).join('');
     $('resTable').innerHTML=R.map(r=>row(RI[r][0]+' '+RI[r][1],fmt1(p[r])+' / '+fmt1(k[r])+' · склад '+fmt1(P.stock[r]))).join('')+
       '<p class="muted" style="font-size:12px">Производство / потребление / склад.</p>';
     $('techBtns').innerHTML=Object.keys(TECH).map(k=>{
@@ -1258,7 +1263,48 @@ function drawMap(now,dt){
   drawLabels(iz);
   ctx.restore();
 }
-
+// ===== Торговля ресурсами между странами =====
+let tradeLog={}; // { resource: {from:name, amount} } — текущие закупки за месяц
+function sellerFor(res,need){
+  // ищем страну с излишком ресурса, с которой есть договор или отношения >= 15
+  let best=null,bestScore=-1;
+  C.forEach(x=>{
+    if(x.id===P.id||x.owner!==x.id||atWar(x.id))return;
+    const ok=P.trades.includes(x.id)||(rel[x.id]||0)>=15;
+    if(!ok)return;
+    const surplus=(x.res[res]||0)-Math.max(0,(x.pop*0.03)); // грубая оценка излишка
+    if(surplus<=0)return;
+    const score=surplus+(rel[x.id]||0)/10;
+    if(score>bestScore){bestScore=score;best={x,surplus}}
+  });
+  return best;
+}
+function importResources(){
+  const p=prod(),k=cons(),res={};
+  R.forEach(r=>{
+    const short=k[r]-p[r];
+    if(short<=0)return;
+    const deal=sellerFor(r,short);
+    const price=G.prices[r]*(deal?1:1.6);
+    const amount=Math.min(short,deal?deal.surplus:short);
+    const cost=amount*price*.02;
+    if(P.money>=cost){
+      P.money-=cost;
+      P.stock[r]=clamp(P.stock[r]+amount,0,SC[r]);
+      if(deal){
+        deal.x.money=(deal.x.money||0)+cost;
+        res[r]={from:deal.x.name,amount,cost};
+      }else{
+        res[r]={from:'чёрный рынок',amount,cost};
+        P.stability=clamp(P.stability-.2,5,100);
+      }
+    }else{
+      P.stability=clamp(P.stability-.3,5,100);
+      res[r]={from:'не хватает денег',amount:0,cost:0};
+    }
+  });
+  tradeLog=res;
+}
 // ===== Главный цикл =====
 let last=0,frames=0,fpsT=0,uiT=0;
 function loop(t){
