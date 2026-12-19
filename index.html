@@ -79,7 +79,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:25px}
 <button id="sp2" onclick="setSpeed(2)">2x</button>
 <button id="sp3" onclick="setSpeed(3)">3x</button>
 <button id="sp4" onclick="setSpeed(4)">MAX</button>
-<button onclick="openSave()" style="flex:0 0 40px">💾</button>
+<button onclick="openSave()" style="flex:0 0 40px" title="Сохранение и меню" aria-label="Открыть сохранение и меню">☰</button>
 </div>
 </header>
 <div class="resbar" id="resbar"></div>
@@ -154,7 +154,8 @@ input[type=range]{width:100%;accent-color:var(--accent);height:25px}
 <button class="btn2" onclick="exportSave()">📤 Экспорт</button>
 <button class="btnAmb" onclick="importSave()">📥 Импорт</button>
 <textarea id="saveText" placeholder="Код сохранения"></textarea>
-<button class="btnRed" onclick="resetToMenu()">🔄 Меню</button>
+<button class="btnGreen" onclick="saveAndReturnToMenu()">💾 Сохранить и выйти в меню</button>
+<button class="btnRed" onclick="returnToMenuWithoutSaving()">🚪 Выйти без сохранения</button>
 <button class="btn2" onclick="closeSave()">Закрыть</button>
 </div>
 </div>
@@ -912,13 +913,15 @@ function saveObj(){
   return{v:3,P,C,rel,G:{...G,date:[G.date.getFullYear(),G.date.getMonth(),G.date.getDate()],speed:0}};
 }
 function saveGame(silent){
-  if(!P)return;
+  if(!P)return false;
   try{
     localStorage.setItem(KEY,JSON.stringify(saveObj()));
     $('continueBtn').classList.remove('hidden');
     if(!silent)alert('Сохранено');
+    return true;
   }catch(e){
     if(!silent)alert('Браузер не разрешил сохранение. Используй экспорт.');
+    return false;
   }
 }
 function applySave(s){
@@ -977,12 +980,23 @@ function importSave(){
     closeSave();
   }catch(e){alert('Ошибка: '+e.message)}
 }
-function resetToMenu(){
-  saveGame(true);closeSave();setSpeed(0);
+function returnToMenu(){
+  $('saveModal').classList.add('hidden');
+  saveOpen=false;
+  saveSpeed=0;
+  setSpeed(0);
   G.started=false;G.inEvent=false;P=null;
   $('game').classList.add('hidden');
   $('start').classList.remove('hidden');
   renderMenu();
+}
+function saveAndReturnToMenu(){
+  if(!saveGame(false))return;
+  returnToMenu();
+}
+function returnToMenuWithoutSaving(){
+  if(!confirm('Выйти в меню без сохранения? Изменения после последнего сохранения будут потеряны.'))return;
+  returnToMenu();
 }
 // ===== Карта =====
 const canvas=$('map'),ctx=canvas.getContext('2d');
