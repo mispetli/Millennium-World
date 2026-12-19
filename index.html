@@ -121,6 +121,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:25px}
 <button class="btnAmb" onclick="stimulate()">📈 Стимул ВВП</button>
 </div>
 <div class="card"><h3>📦 Ресурсы</h3><div id="resTable"></div></div>
+<div class="card"><h3>🚢 Торговля ресурсами</h3><div id="tradeBtns"></div></div>
 <div class="card"><h3>🔬 Технологии</h3><div id="techBtns"></div></div>
 </section>
 <section id="tab-build" class="tab">
@@ -336,6 +337,8 @@ function initCountries(){
       arm:{inf:a[11][0],mech:a[11][1],tank:a[11][2],air:a[11][3],sam:a[11][4]},
       owner:a[0],major:true,lx:500,ly:250,leader:LEADERS[a[0]]||''};
     R.forEach((r,i)=>o.res[r]=a[10][i]);
+    o.tradeStock={};
+    R.forEach(r=>o.tradeStock[r]=Math.max(0,Math.floor((o.res[r]||0)-o.pop*.03)));
     return o;
   });
   CM={};
@@ -580,6 +583,11 @@ function tickMonth(){
     const gr=x.id==='156'?.006:x.id==='356'?.004:.002;
     x.gdp*=1+gr+Math.random()*.002-.0008;
     x.pop*=1.0005;
+    x.tradeStock=x.tradeStock||{};
+    R.forEach(r=>{
+      const surplus=Math.max(0,Math.floor((x.res[r]||0)-x.pop*.03));
+      x.tradeStock[r]=clamp((x.tradeStock[r]||0)+Math.max(1,Math.floor(surplus*.08)),0,surplus);
+    });
     if(Math.random()<.12)x.arm.inf++;
     if(x.major&&Math.random()<.06)x.arm.tank++;
   });
@@ -828,6 +836,31 @@ function render(){
     }).join('');
     $('resTable').innerHTML=R.map(r=>row(RI[r][0]+' '+RI[r][1],fmt1(p[r])+' / '+fmt1(k[r])+' · склад '+fmt1(P.stock[r]))).join('')+
       '<p class="muted" style="font-size:12px">Производство / потребление / склад.</p>';
+    $('tradeBtns').innerHTML=R.map(r=>{
+      const sellers=C.filter(x=>{
+        if(x.id===P.id||x.owner!==x.id||atWar(x.id))return false;
+        if(!P.trades.includes(x.id)&&(rel[x.id]||0)<15)return false;
+        return (x.tradeStock&&x.tradeStock[r]>0);
+      }).sort((a,b)=>{
+        const sa=(a.tradeStock[r]||0)+(rel[a.id]||0)/10;
+        const sb=(b.tradeStock[r]||0)+(rel[b.id]||0)/10;
+        return sb-sa;
+      }).slice(0,3);
+      if(!sellers.length){
+        return '<div class="row"><span>'+RI[r][0]+' '+RI[r][1]+'</span><small>Нет поставщиков с торговыми отношениями</small></div>';
+      }
+      const offer=sellers.map(x=>{
+        const avail=Math.floor(x.tradeStock[r]||0);
+        const unitPrice=G.prices[r]*1.02;
+        return '<div class="row"><span>'+esc(x.name)+'<br><small>Доступно: '+avail+' · цена: $'+fmt1(unitPrice)+'/ед.</small></span>'+
+          '<span>'+
+          [1,5,10].map(n=>{
+            const cost=unitPrice*n*.02;
+            return '<button class="btn2" '+(avail<n?'disabled':'')+' onclick="buyResource(\''+x.id+'\',\''+r+'\','+n+')">'+n+' · $'+fmt1(cost)+'</button>';
+          }).join('')+'</span></div>';
+      }).join('');
+      return '<div style="margin:8px 0"><b>'+RI[r][0]+' '+RI[r][1]+'</b>'+offer+'</div>';
+    }).join('');
     $('techBtns').innerHTML=Object.keys(TECH).map(k=>{
       const on=P.tech.focus===k,pr=P.techProg[k]||0;
       return '<button class="'+(on?'btnGreen':'btn2')+'" onclick="setTech(\''+k+'\')">'+TECH[k]+' · ур. '+P.tech[k]+(on?'<br>'+Math.floor(pr)+'%'+(P.techPaused?' · технология на паузе':''):'')+'</button>'+
@@ -928,6 +961,14 @@ function applySave(s){
   if(!s||s.v!==3||!s.P||!Array.isArray(s.C)||!s.G||!Array.isArray(s.G.date))throw Error('неверный формат сохранения');
   C=s.C;CM={};C.forEach(c=>CM[c.id]=c);
   normalizeCountryNames();
+  C.forEach(c=>{
+    c.tradeStock=c.tradeStock||{};
+    R.forEach(r=>{
+      if(!Number.isFinite(c.tradeStock[r])){
+        c.tradeStock[r]=Math.max(0,Math.floor((c.res[r]||0)-(c.pop||0)*.03));
+      }
+    });
+  });
   P=s.P;rel=s.rel||{};
   P.b=P.b||{};Object.keys(B).forEach(k=>{if(!Number.isFinite(P.b[k]))P.b[k]=0});
   P.stock=P.stock||{};R.forEach(r=>{if(!Number.isFinite(P.stock[r]))P.stock[r]=SC[r]/2});
@@ -1015,6 +1056,8 @@ function addMinors(){
       money:8,debt:4,res:{},arm:{inf:3+s%6,mech:1+s%2,tank:s%2,air:s%2,sam:1},
       owner:id,major:false,lx:cen[0],ly:cen[1]};
     R.forEach((r,i)=>c.res[r]=vals[i]);
+    c.tradeStock={};
+    R.forEach(r=>c.tradeStock[r]=Math.max(0,Math.floor((c.res[r]||0)-c.pop*.03)));
     C.push(c);CM[id]=c;
   });
 }
@@ -1364,12 +1407,48 @@ function sellerFor(res,need){
     if(x.id===P.id||x.owner!==x.id||atWar(x.id))return;
     const ok=P.trades.includes(x.id)||(rel[x.id]||0)>=15;
     if(!ok)return;
-    const surplus=(x.res[res]||0)-Math.max(0,(x.pop*0.03));
+    x.tradeStock=x.tradeStock||{};
+    if(!Number.isFinite(x.tradeStock[res])){
+      x.tradeStock[res]=Math.max(0,Math.floor((x.res[res]||0)-x.pop*.03));
+    }
+    const surplus=x.tradeStock[res]||0;
     if(surplus<=0)return;
     const score=surplus+(rel[x.id]||0)/10;
     if(score>bestScore){bestScore=score;best={x,surplus}}
   });
   return best;
+}
+function buyResource(countryId,res,amount){
+  if(!P||!R.includes(res)||!Number.isFinite(amount)||amount<=0)return;
+  amount=Math.floor(amount);
+  const seller=byId(countryId);
+  if(!seller||seller.owner!==seller.id||seller.id===P.id||atWar(seller.id)){
+    alert('Этот поставщик недоступен.');
+    return;
+  }
+  if(!P.trades.includes(seller.id)&&(rel[seller.id]||0)<15){
+    alert('Нужны торговые отношения с '+seller.name+'.');
+    return;
+  }
+  seller.tradeStock=seller.tradeStock||{};
+  const available=Math.floor(seller.tradeStock[res]||0);
+  if(available<amount){
+    alert('У '+seller.name+' недостаточно ресурса: '+RI[res][1]+'.');
+    return;
+  }
+  const cost=G.prices[res]*1.02*amount*.02;
+  if(P.money<cost){
+    alert('Недостаточно денег. Нужно $'+fmt1(cost)+'.');
+    return;
+  }
+  P.money-=cost;
+  P.stock[res]=clamp(P.stock[res]+amount,0,SC[res]);
+  seller.tradeStock[res]=available-amount;
+  seller.money=(seller.money||0)+cost;
+  tradeLog=tradeLog||{};
+  tradeLog[res]={from:seller.name,amount,cost};
+  addLog('🚢 Закупка: '+amount+' '+RI[res][1]+' у '+seller.name+' за $'+fmt1(cost));
+  render();dirty=true;
 }
 function importResources(){
   const p=prod(),k=cons(),res={};
@@ -1385,6 +1464,8 @@ function importResources(){
       P.stock[r]=clamp(P.stock[r]+amount,0,SC[r]);
       if(deal){
         deal.x.money=(deal.x.money||0)+cost;
+        deal.x.tradeStock=deal.x.tradeStock||{};
+        deal.x.tradeStock[r]=Math.max(0,(deal.x.tradeStock[r]||0)-amount);
         res[r]={from:deal.x.name,amount,cost};
       }else{
         res[r]={from:'чёрный рынок',amount,cost};
