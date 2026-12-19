@@ -9,7 +9,7 @@
 <style>
 :root{--bg:#0b0f17;--card:#182234;--border:#293852;--text:#e6edf7;--muted:#8fa3bf;--accent:#3b82f6;--green:#22c55e;--red:#ef4444;--amber:#f59e0b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--text);font:14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;user-select:none;padding-bottom:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;user-select:none;padding-bottom:92px}
 button{background:var(--accent);color:#fff;border:0;border-radius:9px;padding:9px 11px;margin:2px;font-size:14px;cursor:pointer}
 button:disabled{background:#243042;color:#64748b}
 .btn2{background:#2b3a54}.btnRed{background:#dc2626}.btnGreen{background:#16a34a}.btnAmb{background:#d97706}
@@ -40,7 +40,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 .grid button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.25}
 .tab{display:none}.tab.active{display:block}
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:#0d1420;border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
-#tabs button{flex:1;border-radius:0;margin:0;padding:10px 2px;background:transparent;color:var(--muted);font-size:11px}
+#tabs button{flex:1;border-radius:0;margin:0;padding:14px 2px 12px;background:transparent;color:var(--muted);font-size:13px;font-weight:600}
 #tabs button.on{color:#fff;background:rgba(59,130,246,.22)}
 #start{position:fixed;inset:0;z-index:50;background:#0b0f17;overflow:auto;padding:22px 14px;text-align:center}
 #countryList{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:560px;margin:12px auto}
@@ -1182,6 +1182,36 @@ function countryFill(c,warSet){
   }
   return c.color;
 }
+
+// ===== Подписи стран (без наложений) =====
+function drawLabels(iz){
+  const fs=clamp(9+cam.z*1.2,9,16);
+  const list=C.filter(c=>c.owner===c.id&&(c.major||cam.z>=2.8));
+  const score=c=>(c.id===G.selected?3e9:0)+(P&&c.id===P.id?2e9:0)+c.gdp;
+  list.sort((a,b)=>score(b)-score(a));
+  const placed=[];
+  ctx.font='700 '+(fs*iz)+'px Arial';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const c of list){
+    const sx=c.lx*cam.z+cam.x,sy=c.ly*cam.z+cam.y;
+    if(sx<-40||sx>cw+40||sy<-20||sy>ch+20)continue;
+    const tw=ctx.measureText(c.name).width;
+    const w=tw+10*iz,h=fs*iz*1.6;
+    const bx=sx-(w*cam.z)/2,by=sy-(h*cam.z)/2,bw=w*cam.z,bh=h*cam.z;
+    let clash=false;
+    for(const p of placed){
+      if(bx<p.x+p.w&&bx+bw>p.x&&by<p.y+p.h&&by+bh>p.y){clash=true;break}
+    }
+    if(clash)continue;
+    placed.push({x:bx,y:by,w:bw,h:bh});
+    const isMine=P&&c.id===P.id;
+    ctx.fillStyle=isMine?'rgba(120,80,0,.85)':'rgba(7,16,27,.75)';
+    ctx.fillRect(c.lx-w/2,c.ly-h/2,w,h);
+    ctx.fillStyle=isMine?'#fde68a':'#ffffff';
+    ctx.fillText(c.name,c.lx,c.ly);
+  }
+}
+
 function drawMap(now,dt){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.fillStyle='#092138';
@@ -1225,19 +1255,7 @@ function drawMap(now,dt){
     });
   }
 
-  ctx.textAlign='center';ctx.textBaseline='middle';
-  C.forEach(c=>{
-    if(c.owner!==c.id)return;
-    const sel=c.id===G.selected||(P&&c.id===P.id);
-    if(!sel&&!(c.major&&(c.gdp>=120||cam.z>=1.35))&&cam.z<2.8)return;
-    const sx=c.lx*cam.z+cam.x,sy=c.ly*cam.z+cam.y;
-    if(sx<-50||sx>cw+50||sy<-20||sy>ch+20)return;
-    ctx.font='700 '+(9.5*iz)+'px Arial';
-    ctx.lineWidth=2.5*iz;ctx.strokeStyle='#07101b';
-    ctx.strokeText(c.name,c.lx,c.ly+10*iz);
-    ctx.fillStyle='#fff';
-    ctx.fillText(c.name,c.lx,c.ly+10*iz);
-  });
+  drawLabels(iz);
   ctx.restore();
 }
 
