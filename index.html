@@ -56,6 +56,8 @@ input[type=range]{width:100%;accent-color:var(--accent);height:25px}
 .warBar{height:10px;background:#7f1d1d;border-radius:5px;overflow:hidden;margin:5px 0}
 .warBar>div{height:100%;background:var(--green)}
 .leaderBox{display:flex;gap:9px;align-items:center;background:#0f1929;border:1px solid var(--border);border-radius:10px;padding:9px;margin:7px 0}
+.leaderPortraitFallback{display:grid;place-items:center;flex:0 0 82px;width:82px;height:105px;border:2px solid #b79c65;border-radius:8px;background:#263349;font-size:30px}
+.leaderDetails{min-width:0}
 .eventTablet{position:fixed;inset:0;z-index:110;background:rgba(4,9,16,.92);display:flex;align-items:center;justify-content:center;padding:14px}
 .eventTablet.hidden{display:none}
 .tabletBox{max-width:520px;width:100%;max-height:86vh;overflow:auto;background:#111a29;border:1px solid #526890;border-radius:16px;padding:16px;box-shadow:0 18px 60px rgba(0,0,0,.55)}
@@ -228,6 +230,19 @@ const LEADERS={
 '031':'Аяз Муталибов — Президент Азербайджана','268':'Эдуард Шеварднадзе — Председатель Грузии',
 '795':'Сапармурат Ниязов — Президент Туркменистана','440':'Витаутас Ландсбергис — Председатель Литвы',
 '428':'Анатолийс Горбуновс — Председатель Латвии','233':'Арнольд Рюйтель — Председатель Эстонии'
+};
+const LEADER_PORTRAIT_PAGES={
+'643':'Boris Yeltsin','840':'George H. W. Bush','156':'Jiang Zemin','392':'Kiichi Miyazawa',
+'276':'Helmut Kohl','250':'Francois Mitterrand','826':'John Major','380':'Giulio Andreotti',
+'124':'Brian Mulroney','076':'Fernando Collor de Mello','356':'P. V. Narasimha Rao',
+'410':'Roh Tae-woo','804':'Leonid Kravchuk','398':'Nursultan Nazarbayev',
+'682':'Fahd of Saudi Arabia','792':'Turgut Ozal','364':'Akbar Hashemi Rafsanjani',
+'376':'Yitzhak Shamir','112':'Stanislav Shushkevich','616':'Lech Walesa','032':'Carlos Menem',
+'036':'Paul Keating','360':'Suharto','566':'Ibrahim Babangida','586':'Nawaz Sharif',
+'818':'Hosni Mubarak','368':'Saddam Hussein','408':'Kim Il Sung','710':'F. W. de Klerk',
+'724':'Felipe Gonzalez','484':'Carlos Salinas de Gortari','860':'Islam Karimov',
+'031':'Ayaz Mutallibov','268':'Eduard Shevardnadze','795':'Saparmurat Niyazov',
+'440':'Vytautas Landsbergis','428':'Anatolijs Gorbunovs','233':'Arnold Ruutel'
 };
 const DEMOCRATIC_COUNTRIES=new Set(['840','276','250','826','380','124','076','356','410','036','032','792','616','724','392','484','818','586','818','566','710','682','360']);
 const LEADER_TIMELINES={
@@ -438,26 +453,23 @@ function flagImg(code,color){
 }
 function dateStr(){return String(G.date.getDate()).padStart(2,'0')+'.'+String(G.date.getMonth()+1).padStart(2,'0')+'.'+G.date.getFullYear()}
 function dateKey(){return G.date.getFullYear()+'-'+(G.date.getMonth()+1)+'-'+G.date.getDate()}
-let portraitCache={};
+let portraitCache={},portraitRequests={};
 function leaderForDate(countryId,date){
-  const timeline=LEADER_TIMELINES[countryId];
-  if(!timeline||!timeline.length)return LEADERS[countryId]||'Руководство страны';
-  const key=date instanceof Date?date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0'):String(date);
-  let selected=timeline[0];
-  for(const item of timeline){
-    if(item[0]<=key)selected=item;
-  }
-  return selected[1]+' — '+selected[3];
+  const leader=leaderTimelineEntry(countryId,date);
+  return leader.party?leader.name+' — '+leader.party:leader.name;
 }
 function leaderTimelineEntry(countryId,date){
   const timeline=LEADER_TIMELINES[countryId];
-  if(!timeline||!timeline.length){
-    return {name:(LEADERS[countryId]||'Руководство страны').split(' — ')[0],english:'',party:''};
-  }
   const key=date instanceof Date?date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0'):String(date);
-  let selected=timeline[0];
-  for(const item of timeline){
-    if(item[0]<=key)selected=item;
+  let selected=null;
+  if(timeline){
+    for(const item of timeline){
+      if(item[0]<=key)selected=item;
+    }
+  }
+  if(!selected){
+    const [name,party='']= (LEADERS[countryId]||'Руководство страны').split(' — ');
+    return {name,english:LEADER_PORTRAIT_PAGES[countryId]||'',party};
   }
   return {name:selected[1],english:selected[2],party:selected[3],since:selected[0]};
 }
@@ -465,20 +477,39 @@ function leaderPortraitUrl(leader){
   if(!leader||!leader.english)return '';
   return 'https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(leader.english);
 }
-function loadLeaderPortrait(countryId,imageId){
-  const leader=leaderTimelineEntry(countryId,G.started?G.date:new Date(1992,0,1));
-  if(portraitCache[leader.english]){
-    $(imageId).src=portraitCache[leader.english];
+function loadLeaderPortrait(countryId,imageId,date){
+  const image=$(imageId),fallback=$(imageId+'Fallback');
+  if(!image||!fallback)return;
+  const leader=leaderTimelineEntry(countryId,date||new Date(1992,0,1));
+  const page=leader.english;
+  image.dataset.leaderPage=page;
+  image.classList.add('hidden');
+  fallback.classList.remove('hidden');
+  image.onerror=()=>{
+    image.classList.add('hidden');
+    fallback.classList.remove('hidden');
+  };
+  if(!page)return;
+  if(Object.prototype.hasOwnProperty.call(portraitCache,page)){
+    const src=portraitCache[page];
+    if(src){
+      image.src=src;
+      image.classList.remove('hidden');
+      fallback.classList.add('hidden');
+    }
     return;
   }
-  if(!leader.english)return;
-  fetch(leaderPortraitUrl(leader)).then(r=>r.ok?r.json():null).then(data=>{
-    const src=data&&data.thumbnail&&data.thumbnail.source;
-    if(src&&$(imageId)){
-      portraitCache[leader.english]=src;
-      $(imageId).src=src;
+  if(portraitRequests[page])return;
+  portraitRequests[page]=fetch(leaderPortraitUrl({english:page})).then(r=>r.ok?r.json():null).then(data=>{
+    const src=data&&data.thumbnail&&data.thumbnail.source||'';
+    portraitCache[page]=src;
+    const currentImage=$(imageId),currentFallback=$(imageId+'Fallback');
+    if(src&&currentImage&&currentImage.dataset.leaderPage===page&&currentFallback){
+      currentImage.src=src;
+      currentImage.classList.remove('hidden');
+      currentFallback.classList.add('hidden');
     }
-  }).catch(()=>{});
+  }).catch(()=>{portraitCache[page]=''}).finally(()=>{delete portraitRequests[page]});
 }
 function addLog(t){
   const el=$('log');
@@ -1028,7 +1059,14 @@ function render(){
   if(active==='map'){
     const s=byId(G.selected)||c,w=atWar(s.id);
     let text='<h3>'+flagImg(s.flag,s.color)+' '+esc(s.name)+' '+(s.id===P.id?'(ВЫ)':'')+'</h3>';
-    if(s.leader)text+='<div class="leaderBox">'+flagImg(s.flag,s.color)+'<div><b>👤 '+esc(s.leader)+'</b><br><small>Руководитель на 01.01.1992</small></div></div>';
+    if(s.leader){
+      const leader=leaderTimelineEntry(s.id,G.date);
+      const since=leader.since?'с '+leader.since.slice(0,4):'на '+dateStr();
+      text+='<div class="leaderBox"><div id="selectedLeaderPortraitFallback" class="leaderPortraitFallback">👤</div>'+
+        '<img id="selectedLeaderPortrait" class="leaderPortrait hidden" alt="Портрет '+esc(leader.name)+'" loading="lazy">'+
+        '<div class="leaderDetails">'+flagImg(s.flag,s.color)+' <b>'+esc(leader.name)+'</b><br>'+
+        '<small>'+esc(leader.party||'Руководитель страны')+' · '+esc(since)+'</small></div></div>';
+    }
     text+=row('ВВП / население','$'+fmt(s.gdp)+' млрд / '+fmt1(s.pop)+' млн');
     text+=row('Военная мощь',fmt(power(s)));
     text+=row('Природные ресурсы',R.map(r=>RI[r][0]+fmt(s.res[r])).join(' '));
@@ -1046,6 +1084,7 @@ function render(){
       }
     }
     $('sel').innerHTML=text;
+    if(s.leader)loadLeaderPortrait(s.id,'selectedLeaderPortrait',G.date);
     $('rank').innerHTML=[...C].filter(x=>x.owner===x.id).sort((a,b)=>b.gdp-a.gdp).slice(0,5)
       .map((x,i)=>row((i+1)+'. '+flagImg(x.flag,x.color)+' '+esc(x.name),'$'+fmt(x.gdp)+' млрд')).join('');
   }
