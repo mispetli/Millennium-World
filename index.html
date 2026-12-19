@@ -27,7 +27,7 @@ header{position:sticky;top:0;z-index:20;background:#0d1420;padding:7px;border-bo
 .pill{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:4px 9px;font-size:12px;display:inline-block;cursor:pointer}
 .pos{color:var(--green)}.neg{color:var(--red)}
 .muted,small{color:var(--muted)}
-.mapWrap{position:relative;height:46vh;min-height:290px;max-height:460px;background:#092138;overflow:hidden;border-bottom:1px solid var(--border)}
+.mapWrap{position:relative;height:46vh;min-height:290px;max-height:460px;background:#0b2637;overflow:hidden;border-bottom:1px solid var(--border)}
 canvas{width:100%;height:100%;display:block;touch-action:none}
 .mapCtrl{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px}
 .mapCtrl button{width:38px;height:38px;padding:0;background:#111a28;border:1px solid var(--border);font-size:18px;margin:0}
@@ -1000,7 +1000,7 @@ function returnToMenuWithoutSaving(){
 }
 // ===== Карта =====
 const canvas=$('map'),ctx=canvas.getContext('2d');
-let mapReady=false,proj=null,feats=[],paths={},bounds={},centroids={};
+let mapReady=false,proj=null,feats=[],paths={},bounds={},centroids={},gridPath=null;
 let cw=360,ch=340,dpr=1,cam={x:0,y:0,z:1,tx:0,ty:0,tz:1};
 const LW=1000,LH=500;
 function addMinors(){
@@ -1029,13 +1029,21 @@ function labels(){
   });
 }
 function loadMap(){
-  fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
-    .then(r=>r.json())
+  const loadTopology=url=>fetch(url).then(r=>{
+    if(!r.ok)throw Error('HTTP '+r.status);
+    return r.json();
+  });
+  loadTopology('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json')
+    .catch(error=>{
+      console.warn('Подробная карта недоступна, загружается упрощённый вариант.',error);
+      return loadTopology('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');
+    })
     .then(topo=>{
       const fc=topojson.feature(topo,topo.objects.countries);
       feats=fc.features.filter(f=>String(f.id).padStart(3,'0')!=='010');
       proj=d3.geoNaturalEarth1().fitExtent([[5,5],[LW-5,LH-5]],{type:'FeatureCollection',features:feats});
       const gen=d3.geoPath(proj);
+      gridPath=new Path2D(gen(d3.geoGraticule().step([15,15])()));
       feats.forEach(f=>{
         const id=String(f.id).padStart(3,'0');
         f.gid=id;
@@ -1199,7 +1207,7 @@ function drawLabels(iz){
 }
 function drawMap(now,dt){
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  ctx.fillStyle='#092138';
+  ctx.fillStyle='#0b2637';
   ctx.fillRect(0,0,cw,ch);
   if(!mapReady){
     ctx.fillStyle='#dbeafe';ctx.font='14px Arial';ctx.textAlign='center';
@@ -1214,6 +1222,11 @@ function drawMap(now,dt){
   ctx.translate(cam.x,cam.y);
   ctx.scale(cam.z,cam.z);
   const iz=1/cam.z,warSet=new Set(G.wars.map(w=>w.enemy)),pulse=.65+.35*Math.sin(now/250);
+  if(gridPath){
+    ctx.lineWidth=.55*iz;
+    ctx.strokeStyle='rgba(151,184,196,.12)';
+    ctx.stroke(gridPath);
+  }
   for(const f of feats){
     const id=f.gid,b=bounds[id];
     if(!b||!paths[id])continue;
@@ -1221,7 +1234,7 @@ function drawMap(now,dt){
     const c=CM[id],o=c?(CM[c.owner]||c):null;
     ctx.fillStyle=o?countryFill(o,warSet):'#26354b';
     ctx.fill(paths[id]);
-    ctx.lineWidth=.65*iz;ctx.strokeStyle='#08101a';
+    ctx.lineWidth=.8*iz;ctx.strokeStyle='rgba(6,13,20,.82)';
     if(o&&P&&o.id===P.id){ctx.lineWidth=1.5*iz;ctx.strokeStyle='#fbbf24'}
     if(o&&o.id===G.selected){ctx.lineWidth=2*iz;ctx.strokeStyle='#fff'}
     if(o&&warSet.has(o.id)){ctx.lineWidth=2.4*iz;ctx.strokeStyle='rgba(239,68,68,'+pulse+')'}
